@@ -7,6 +7,7 @@ import { careerData } from '@/lib/career-data';
 import { Badge } from './ui/badge';
 import { useProfileStore } from '@/stores/profile-store';
 import { cn } from '@/lib/utils';
+import DailyTask from './daily-task';
 
 type CareerDiscoveryProps = {
     onStartQuiz: () => void;
@@ -56,6 +57,8 @@ export default function CareerDiscovery({ onStartQuiz, onSkipQuiz }: CareerDisco
                 </CardDescription>
             </CardHeader>
             <CardContent className="space-y-6">
+                {userData && <div className="mb-6"><DailyTask careerTitle={interestInfo?.title || 'your chosen field'} /></div>}
+                
                 {interestInfo && (
                     <div className="space-y-4">
                         <div>

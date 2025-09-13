@@ -14,7 +14,6 @@ import { Avatar, AvatarFallback } from './ui/avatar';
 import { useProgressStore } from '@/stores/progress-store';
 import { useToast } from '@/hooks/use-toast';
 import { Alert, AlertDescription, AlertTitle } from './ui/alert';
-import DailyTask from './daily-task';
 
 type ResultsScreenProps = {
   result: AnalyzeQuizAnswersOutput;
@@ -185,8 +184,6 @@ export default function ResultsScreen({ result, onRetake }: ResultsScreenProps) 
           </div>
         )}
 
-        <DailyTask careerTitle={title} />
-        
         <div>
           <h3 className="text-2xl font-headline text-accent mb-2">Your Career Roadmap</h3>
           <p className="text-muted-foreground mb-4">{guidance}</p>
