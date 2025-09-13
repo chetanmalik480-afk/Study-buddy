@@ -23,6 +23,8 @@ import {
 } from "@/components/ui/tooltip";
 import ChatDialog from '@/components/chat-dialog';
 import { ThemeToggle } from '@/components/theme-toggle';
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+
 
 type AppState = 'welcome' | 'profile' | 'career-discovery' | 'loading' | 'results';
 
@@ -128,6 +130,10 @@ export default function Home() {
     handleFinishQuiz({});
   };
 
+  const handleEditProfile = () => {
+    updateStateAndUrl('profile');
+  };
+
   const renderContent = () => {
     switch (appState) {
       case 'profile':
@@ -149,7 +155,21 @@ export default function Home() {
       <div className="flex min-h-screen w-full flex-col items-center justify-center bg-background p-4">
         <header className="absolute top-0 left-0 right-0 p-6 flex items-center justify-between">
           <div className="flex items-center gap-2 text-foreground">
-            <Compass className="h-6 w-6" />
+             {userData && (appState === 'career-discovery' || appState === 'results') ? (
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <Button variant="ghost" size="icon" onClick={handleEditProfile} className="rounded-full">
+                    <Avatar className="h-8 w-8">
+                      <AvatarImage src={userData.photo || undefined} alt="Profile Photo" />
+                      <AvatarFallback>{userData.name.charAt(0)}</AvatarFallback>
+                    </Avatar>
+                  </Button>
+                </TooltipTrigger>
+                <TooltipContent>
+                  <p>Edit Profile</p>
+                </TooltipContent>
+              </Tooltip>
+            ) : <Compass className="h-6 w-6" />}
             <h1 className="font-headline text-2xl font-semibold">Study Buddy</h1>
           </div>
           <div className="flex items-center gap-2">

@@ -48,7 +48,7 @@ export default function ProfileSetup({ onFinish }: ProfileSetupProps) {
     reset,
   } = useForm<ProfileFormValues>({
     resolver: zodResolver(profileSchema),
-    defaultValues: {
+    defaultValues: userData || {
       name: '',
       age: undefined,
       education: '',
@@ -57,7 +57,6 @@ export default function ProfileSetup({ onFinish }: ProfileSetupProps) {
       resume: '',
       linkedinUrl: '',
       githubUrl: '',
-      ...userData,
     },
   });
 
