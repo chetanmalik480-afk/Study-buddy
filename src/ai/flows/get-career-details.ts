@@ -13,10 +13,9 @@ import {z} from 'genkit';
 import { marketDataTool } from '@/ai/tools/market-data';
 import type { AnalyzeQuizAnswersOutput } from './analyze-quiz-answers';
 
-// Re-using the same output schema as the main quiz analysis flow
+// Re-using the same output type as the main quiz analysis flow
 // to allow re-use of the ResultsScreen component.
 export type GetCareerDetailsOutput = AnalyzeQuizAnswersOutput;
-
 
 const GetCareerDetailsInputSchema = z.object({
   careerTitle: z.string().describe("The title of the career to get details for."),
@@ -31,6 +30,36 @@ const GetCareerDetailsInputSchema = z.object({
 });
 export type GetCareerDetailsInput = z.infer<typeof GetCareerDetailsInputSchema>;
 
+// Define a strict output schema to ensure the AI returns the correct structure.
+const GetCareerDetailsOutputSchema = z.object({
+    careerRecommendation: z.object({
+        title: z.string().describe('The title of the recommended career.'),
+        description: z.string().describe('A short description of the recommended career.'),
+        imageUrl: z.string().describe('An image URL representing the recommended career.'),
+        guidance: z.string().describe('General guidance and advice for pursuing this career path, personalized to the user\'s profile.'),
+        roadmap: z.array(z.object({
+            step: z.number().describe('The step number in the roadmap.'),
+            title: z.string().describe('The title of the roadmap step.'),
+            description: z.string().describe('A detailed description of the roadmap step.'),
+        })).describe('A step-by-step roadmap to achieve the recommended career, tailored to the user\'s education and interests.'),
+        mentors: z.array(z.object({
+            name: z.string().describe("The mentor's name."),
+            title: z.string().describe("The mentor's current title or role."),
+            bio: z.string().describe("A short biography of the mentor, highlighting their experience related to the recommended career."),
+            imageUrl: z.string().describe("A URL for the mentor's profile picture."),
+        })).describe('A list of 3 potential mentors for the recommended career. These should be fictional but realistic.'),
+    }),
+    marketData: z.object({
+        salary: z.object({
+            low: z.number().describe('The lower end of the salary range.'),
+            high: z.number().describe('The higher end of the salary range.'),
+            average: z.number().describe('The average salary.'),
+        }),
+        demand: z.string().describe('The current job market demand for this career (e.g., High, Medium, Low).'),
+        trending: z.boolean().describe('Whether the career is currently trending.'),
+    }).optional().describe('The market data for the recommended career.'),
+});
+
 
 export async function getCareerDetails(input: GetCareerDetailsInput): Promise<GetCareerDetailsOutput> {
   return getCareerDetailsFlow(input);
@@ -39,7 +68,7 @@ export async function getCareerDetails(input: GetCareerDetailsInput): Promise<Ge
 const prompt = ai.definePrompt({
   name: 'getCareerDetailsPrompt',
   input: {schema: GetCareerDetailsInputSchema},
-  output: {schema: z.custom<GetCareerDetailsOutput>()},
+  output: {schema: GetCareerDetailsOutputSchema},
   tools: [marketDataTool],
   prompt: `You are a friendly and encouraging career counselor AI named Study Buddy. Your goal is to provide a detailed, personalized, and actionable overview for a specific career path based on the user's profile.
 
@@ -71,7 +100,7 @@ const getCareerDetailsFlow = ai.defineFlow(
   {
     name: 'getCareerDetailsFlow',
     inputSchema: GetCareerDetailsInputSchema,
-    outputSchema: z.custom<GetCareerDetailsOutput>(),
+    outputSchema: GetCareerDetailsOutputSchema,
   },
   async input => {
     const {output} = await prompt(input);
