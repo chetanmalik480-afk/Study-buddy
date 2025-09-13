@@ -3,7 +3,7 @@ import Image from 'next/image';
 import type { AnalyzeQuizAnswersOutput } from '@/ai/flows/analyze-quiz-answers';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
-import { RefreshCw, TrendingUp, DollarSign, BarChart, Users, BookOpen, Target, Briefcase, Award, CheckCircle2 } from 'lucide-react';
+import { RefreshCw, TrendingUp, DollarSign, BarChart, Users, BookOpen, Target, Briefcase, Award, CheckCircle2, Info } from 'lucide-react';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
@@ -13,6 +13,7 @@ import { Progress } from './ui/progress';
 import { Avatar, AvatarFallback } from './ui/avatar';
 import { useProgressStore } from '@/stores/progress-store';
 import { useToast } from '@/hooks/use-toast';
+import { Alert, AlertDescription, AlertTitle } from './ui/alert';
 
 type ResultsScreenProps = {
   result: AnalyzeQuizAnswersOutput;
@@ -85,7 +86,7 @@ const RoadmapCategory = ({ title, icon, items, careerTitle }: { title: string; i
 
 export default function ResultsScreen({ result, onRetake }: ResultsScreenProps) {
   const { careerRecommendation, marketData } = result;
-  const { title, description, imageUrl, guidance, roadmap, mentors } = careerRecommendation;
+  const { title, description, imageUrl, guidance, roadmap, mentors, skillGapAnalysis } = careerRecommendation;
 
   const { completedSteps } = useProgressStore();
 
@@ -187,6 +188,16 @@ export default function ResultsScreen({ result, onRetake }: ResultsScreenProps) 
           <h3 className="text-2xl font-headline text-accent mb-2">Your Career Roadmap</h3>
           <p className="text-muted-foreground mb-4">{guidance}</p>
           
+          {skillGapAnalysis && (
+            <Alert className="mb-4 bg-blue-50 border-blue-200">
+                <Info className="h-4 w-4 text-blue-600" />
+                <AlertTitle className="text-blue-800 font-semibold">Skill Gap Analysis</AlertTitle>
+                <AlertDescription className="text-blue-700">
+                    {skillGapAnalysis}
+                </AlertDescription>
+            </Alert>
+          )}
+
           <div className="space-y-2 mb-4">
             <Label>Overall Progress: {completedStepsCount} of {totalSteps} items completed</Label>
             <Progress value={progressPercentage} />

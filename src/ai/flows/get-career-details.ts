@@ -43,6 +43,7 @@ const GetCareerDetailsOutputSchema = z.object({
         description: z.string().describe('A short description of the recommended career.'),
         imageUrl: z.string().describe('An image URL representing the recommended career.'),
         guidance: z.string().describe('General guidance and advice for pursuing this career path, personalized to the user\'s profile.'),
+        skillGapAnalysis: z.string().describe("A concise summary of the key skills the user is missing for this career, based on their resume/profile (e.g., 'You seem to have a good foundation, but you'll need to learn: Machine Learning, SQL')."),
         roadmap: z.array(z.object({
             phase: z.string().describe("The title of the timeline phase (e.g., 'Months 1-3: Foundational Skills')."),
             description: z.string().describe("A brief overview of what to focus on during this phase."),
@@ -98,9 +99,10 @@ const prompt = ai.definePrompt({
   1.  The specified career title ("{{{careerTitle}}}") and a short, engaging description.
   2.  An image URL that is visually representative of this career.
   3.  Personalized guidance for pursuing this path. Address the user by name ({{{userProfile.name}}}). Your advice should directly reference their education ({{{userProfile.education}}}), age ({{{userProfile.age}}}), and interests to make it feel unique and relevant to the "{{{careerTitle}}}" path.
-  4.  A detailed, timeline-based roadmap with at least 2-3 phases (e.g., Months 1-3, Months 4-6, Year 1). Each phase must contain specific, actionable items for each of these categories: 'skills', 'courses', 'projects', 'internships', and 'certificates'. Each item within these categories must have a unique 'id', a 'title', and a 'description'. The roadmap should be tailored to their current educational background.
-  5.  A list of 3 fictional but realistic mentors who could guide the user in the "{{{careerTitle}}}" field. The mentors should have diverse backgrounds and titles relevant to the career. Make their bios compelling. Mentor images should be professional-looking headshots.
-  6.  You MUST use the getMarketData tool to fetch the latest market data for "{{{careerTitle}}}" and include it in your response.
+  4.  A concise 'skillGapAnalysis'. If a resume is provided, compare the skills in the resume to the skills required for the "{{{careerTitle}}}" career. Summarize the most important missing skills in a friendly and encouraging tone. For example: "For a Data Scientist role, you're missing key skills like: Machine Learning & SQL." If no resume is provided, base the gap analysis on their education and interest.
+  5.  A detailed, timeline-based roadmap with at least 2-3 phases (e.g., Months 1-3, Months 4-6, Year 1). Each phase must contain specific, actionable items for each of these categories: 'skills', 'courses', 'projects', 'internships', and 'certificates'. Each item within these categories must have a unique 'id', a 'title', and a 'description'. The roadmap should be tailored to their current educational background.
+  6.  A list of 3 fictional but realistic mentors who could guide the user in the "{{{careerTitle}}}" field. The mentors should have diverse backgrounds and titles relevant to the career. Make their bios compelling. Mentor images should be professional-looking headshots.
+  7.  You MUST use the getMarketData tool to fetch the latest market data for "{{{careerTitle}}}" and include it in your response.
 
   Your final response must be a single, valid JSON object that conforms to the output schema.
   `,
