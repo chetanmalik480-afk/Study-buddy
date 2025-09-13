@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
-import { ArrowRight, CheckCircle2, TrendingUp, Star } from 'lucide-react';
+import { CheckCircle2, TrendingUp, Star } from 'lucide-react';
 import { careerData } from '@/lib/career-data';
 import { Badge } from './ui/badge';
 import { useProfileStore } from '@/stores/profile-store';
@@ -51,7 +51,7 @@ export default function CareerDiscovery({ onStartQuiz, onSkipQuiz }: CareerDisco
                     Hey, {userData?.name || 'Explorer'}! Ready to explore the world of {interestInfo?.title || 'your interest'}?
                 </CardTitle>
                 <CardDescription>
-                    Based on your interest in {interestInfo?.title || 'your chosen field'}, here are some things to get excited about.
+                    Based on your interest in {interestInfo?.title || 'your chosen field'}, here are some things to get excited about. You can explore these paths now, or take a short personality test for a custom recommendation.
                 </CardDescription>
             </CardHeader>
             <CardContent className="space-y-6">
@@ -88,17 +88,13 @@ export default function CareerDiscovery({ onStartQuiz, onSkipQuiz }: CareerDisco
                 )}
                  <div>
                     <p className="text-muted-foreground mt-4">
-                        Take our fun, short personality test for a personalized recommendation, or get a suggestion based on your profile now.
+                        Alternatively, get a suggestion based on your profile now without taking the test.
                     </p>
                 </div>
             </CardContent>
             <CardFooter className="flex-col sm:flex-row justify-end gap-2">
                  <Button onClick={onSkipQuiz} variant="secondary">
                     Get Recommendation Now
-                </Button>
-                <Button onClick={onStartQuiz}>
-                    Take the Personality Test
-                    <ArrowRight className="ml-2 h-4 w-4" />
                 </Button>
             </CardFooter>
         </Card>

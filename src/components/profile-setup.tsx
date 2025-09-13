@@ -10,7 +10,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { Upload } from 'lucide-react';
+import { Upload, ArrowRight } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { useProfileStore } from '@/stores/profile-store';
 
@@ -188,6 +188,7 @@ export default function ProfileSetup({ onFinish }: ProfileSetupProps) {
         <CardFooter>
           <Button type="submit" disabled={isSubmitting} className="ml-auto">
             {isSubmitting ? 'Saving...' : "Let's Go"}
+            <ArrowRight className="ml-2 h-4 w-4" />
           </Button>
         </CardFooter>
       </form>

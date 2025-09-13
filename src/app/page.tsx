@@ -8,9 +8,10 @@ import Quiz from '@/components/quiz';
 import LoadingScreen from '@/components/loading-screen';
 import ResultsScreen from '@/components/results-screen';
 import { useToast } from '@/hooks/use-toast';
-import { Compass } from 'lucide-react';
+import { ArrowRight, Compass } from 'lucide-react';
 import { useProfileStore } from '@/stores/profile-store';
 import { useRouter, useSearchParams, usePathname } from 'next/navigation';
+import { Button } from '@/components/ui/button';
 
 type AppState = 'profile' | 'career-discovery' | 'quiz' | 'loading' | 'results';
 
@@ -114,6 +115,12 @@ export default function Home() {
           <Compass className="h-6 w-6" />
           <h1 className="font-headline text-2xl font-semibold">Study Buddy</h1>
         </div>
+         {appState === 'career-discovery' && (
+            <Button onClick={handleStartQuiz}>
+              Take the Personality Test
+              <ArrowRight className="ml-2 h-4 w-4" />
+            </Button>
+        )}
       </header>
       <main className="flex w-full flex-1 items-center justify-center">
         <div className="w-full max-w-2xl transition-all duration-300 ease-in-out">
