@@ -1,15 +1,44 @@
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
-import { ArrowRight, CheckCircle2 } from 'lucide-react';
+import { ArrowRight, CheckCircle2, TrendingUp, Star } from 'lucide-react';
 import { careerData } from '@/lib/career-data';
 import { Badge } from './ui/badge';
 import { useProfileStore } from '@/stores/profile-store';
+import { cn } from '@/lib/utils';
 
 type CareerDiscoveryProps = {
     onStartQuiz: () => void;
     onSkipQuiz: () => void;
 };
+
+const FitBadge = ({ fit }: { fit: 'low' | 'medium' | 'high' }) => {
+    const fitConfig = {
+        low: { label: 'Good Fit', className: 'bg-blue-100 text-blue-800' },
+        medium: { label: 'Great Fit', className: 'bg-green-100 text-green-800' },
+        high: { label: 'Excellent Fit', className: 'bg-primary/20 text-primary' },
+    };
+    const config = fitConfig[fit];
+    return (
+        <Badge variant="outline" className={cn("flex items-center gap-1", config.className)}>
+            <Star className="h-3 w-3" /> {config.label}
+        </Badge>
+    );
+}
+
+const DemandBadge = ({ demand }: { demand: 'Low' | 'Medium' | 'High' }) => {
+     const demandConfig = {
+        Low: { label: 'Low Demand', className: 'bg-red-100 text-red-800' },
+        Medium: { label: 'Medium Demand', className: 'bg-yellow-100 text-yellow-800' },
+        High: { label: 'High Demand', className: 'bg-green-100 text-green-800' },
+    };
+    const config = demandConfig[demand];
+    return (
+        <Badge variant="outline" className={cn("flex items-center gap-1", config.className)}>
+            <TrendingUp className="h-3 w-3" /> {config.label}
+        </Badge>
+    )
+}
 
 export default function CareerDiscovery({ onStartQuiz, onSkipQuiz }: CareerDiscoveryProps) {
     const { userData } = useProfileStore();
@@ -29,16 +58,18 @@ export default function CareerDiscovery({ onStartQuiz, onSkipQuiz }: CareerDisco
                 {interestInfo && (
                     <div className="space-y-4">
                         <div>
-                            <h3 className="font-semibold text-lg mb-2">Potential Career Paths (Click to learn more)</h3>
-                            <div className="flex flex-wrap gap-2">
+                            <h3 className="font-semibold text-lg mb-2">Potential Career Paths</h3>
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                                 {interestInfo.exampleCareers.map(career => (
-                                     <Button key={career.title} asChild variant="secondary" className="cursor-pointer hover:bg-primary/20 h-auto">
-                                        <Link href={`/career/${encodeURIComponent(career.title.toLowerCase().replace(/ /g, '-'))}?title=${encodeURIComponent(career.title)}`} prefetch={false}>
-                                            <Badge variant="secondary" className="text-sm whitespace-normal text-left">
-                                                {career.title}
-                                            </Badge>
-                                        </Link>
-                                    </Button>
+                                     <Link key={career.title} href={`/career/${encodeURIComponent(career.title.toLowerCase().replace(/ /g, '-'))}?title=${encodeURIComponent(career.title)}`} prefetch={false} className="no-underline">
+                                        <div className="rounded-lg border bg-card text-card-foreground p-4 h-full hover:bg-secondary transition-colors cursor-pointer flex flex-col justify-between">
+                                            <div className="font-semibold text-base mb-2 text-foreground">{career.title}</div>
+                                            <div className="flex gap-2">
+                                                <FitBadge fit={career.fit} />
+                                                <DemandBadge demand={career.demand} />
+                                            </div>
+                                        </div>
+                                    </Link>
                                 ))}
                             </div>
                         </div>
