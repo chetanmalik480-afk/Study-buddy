@@ -5,7 +5,7 @@
  *
  * - chatWithMentor - A function that handles the chat conversation.
  * - ChatWithMentorInput - The input type for the chatWithMentor function.
- * - ChatWithMentorOutput - The return type for the chatWithMentor function.
+ * - ChatWithMentorOutput - The return type for the chatWithmentor function.
  */
 
 import {ai} from '@/ai/genkit';
@@ -26,6 +26,8 @@ const ChatWithMentorInputSchema = z.object({
     age: z.number().describe("The user's age."),
     education: z.string().describe("The user's current education level or qualifications."),
     interest: z.string().describe("The user's primary area of interest."),
+    linkedinUrl: z.string().url().optional().describe("The URL to the user's LinkedIn profile."),
+    githubUrl: z.string().url().optional().describe("The URL to the user's GitHub profile."),
   }).describe("The user's profile information."),
 });
 export type ChatWithMentorInput = z.infer<typeof ChatWithMentorInputSchema>;
@@ -53,6 +55,8 @@ const chatPrompt = ai.definePrompt({
   - Age: {{{userProfile.age}}}
   - Education: {{{userProfile.education}}}
   - Primary Interest: {{{userProfile.interest}}}
+  {{#if userProfile.linkedinUrl}}- LinkedIn: {{{userProfile.linkedinUrl}}}{{/if}}
+  {{#if userProfile.githubUrl}}- GitHub: {{{userProfile.githubUrl}}}{{/if}}
 
   The user has started a conversation with you. Here is the history so far:
   {{#each history}}

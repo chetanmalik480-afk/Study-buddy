@@ -23,6 +23,8 @@ const AnalyzeQuizAnswersInputSchema = z.object({
     interest: z.string().describe("The user's primary area of interest."),
     photo: z.string().optional().describe("A data URI of the user's profile photo."),
     resume: z.string().optional().describe("The text content of the user's resume or marksheet."),
+    linkedinUrl: z.string().url().optional().describe("The URL to the user's LinkedIn profile."),
+    githubUrl: z.string().url().optional().describe("The URL to the user's GitHub profile."),
   }).describe("The user's profile information."),
 });
 export type AnalyzeQuizAnswersInput = z.infer<typeof AnalyzeQuizAnswersInputSchema>;
@@ -91,6 +93,12 @@ const prompt = ai.definePrompt({
   - Resume/Marksheet Content:
   {{{userProfile.resume}}}
   {{/if}}
+  {{#if userProfile.linkedinUrl}}
+  - LinkedIn: {{{userProfile.linkedinUrl}}}
+  {{/if}}
+  {{#if userProfile.githubUrl}}
+  - GitHub: {{{userProfile.githubUrl}}}
+  {{/if}}
   
   {{#if answers}}
   Quiz Answers:
@@ -103,7 +111,7 @@ const prompt = ai.definePrompt({
   1.  A career recommendation with a specific title and a short, engaging description.
   2.  An image URL that is visually representative of the recommended career. This MUST be a valid URL from picsum.photos, formatted as 'https://picsum.photos/seed/{a-random-word-or-number}/1200/800'.
   3.  Personalized guidance for pursuing this path. Address the user by name ({{{userProfile.name}}}). Your advice should directly reference their education ({{{userProfile.education}}}), age ({{{userProfile.age}}}), and interests to make it feel unique and relevant.
-  4.  A concise 'skillGapAnalysis'. If a resume is provided, compare the skills in the resume to the skills required for the recommended career. Summarize the most important missing skills in a friendly and encouraging tone. For example: "For a Data Scientist role, you're missing key skills like: Machine Learning & SQL." If no resume is provided, base the gap analysis on their education and interest.
+  4.  A concise 'skillGapAnalysis'. If a resume is provided, compare the skills in the resume to the skills required for the recommended career. Also consider their GitHub profile if provided. Summarize the most important missing skills in a friendly and encouraging tone. For example: "For a Data Scientist role, you're missing key skills like: Machine Learning & SQL." If no resume is provided, base the gap analysis on their education and interest.
   5.  A detailed, timeline-based roadmap with at least 2-3 phases (e.g., Months 1-3, Months 4-6, Year 1). Each phase must contain specific, actionable items for each of these categories: 'skills', 'courses', 'projects', 'internships', and 'certificates'. Each item within these categories must have a unique 'id', a 'title', and a 'description'. The roadmap should be tailored to their current educational background.
   6.  A list of 3 fictional but realistic mentors who could guide the user. The mentors should have diverse backgrounds and titles relevant to the recommended career. Make their bios compelling. Mentor images MUST be valid URLs from picsum.photos, formatted as 'https://picsum.photos/seed/{a-random-word-or-number}/200/200'.
   7.  After deciding on a career recommendation, you MUST use the getMarketData tool to fetch the latest market data for the recommended career title. Based on the tool's output, you MUST generate a 'marketAnalysis' sentence that summarizes the outlook (e.g., 'Companies like Google and Meta are actively hiring, with a 15% growth outlook this year.'). Include this analysis in the 'marketData' section of your response.

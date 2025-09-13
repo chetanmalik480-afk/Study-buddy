@@ -10,7 +10,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { Upload, ArrowRight } from 'lucide-react';
+import { Upload, ArrowRight, Github, Linkedin } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { useProfileStore } from '@/stores/profile-store';
 
@@ -22,6 +22,8 @@ const profileSchema = z.object({
   interest: z.string({ required_error: 'Please select an interest.' }),
   photo: z.string().optional(),
   resume: z.string().optional(),
+  linkedinUrl: z.string().url({ message: "Please enter a valid URL." }).optional().or(z.literal('')),
+  githubUrl: z.string().url({ message: "Please enter a valid URL." }).optional().or(z.literal('')),
 });
 
 type ProfileFormValues = z.infer<typeof profileSchema>;
@@ -170,6 +172,25 @@ export default function ProfileSetup({ onFinish }: ProfileSetupProps) {
             <Label htmlFor="education">Education</Label>
             <Input id="education" placeholder="e.g., High School, B.S. in Computer Science" {...register('education')} />
             {errors.education && <p className="text-sm text-destructive">{errors.education.message}</p>}
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div className="space-y-2">
+                <Label htmlFor="linkedinUrl" className="flex items-center gap-2">
+                  <Linkedin className="h-4 w-4" />
+                  LinkedIn URL (Optional)
+                </Label>
+                <Input id="linkedinUrl" placeholder="https://linkedin.com/in/yourname" {...register('linkedinUrl')} />
+                {errors.linkedinUrl && <p className="text-sm text-destructive">{errors.linkedinUrl.message}</p>}
+              </div>
+              <div className="space-y-2">
+                 <Label htmlFor="githubUrl" className="flex items-center gap-2">
+                  <Github className="h-4 w-4" />
+                  GitHub URL (Optional)
+                </Label>
+                <Input id="githubUrl" placeholder="https://github.com/yourusername" {...register('githubUrl')} />
+                {errors.githubUrl && <p className="text-sm text-destructive">{errors.githubUrl.message}</p>}
+              </div>
           </div>
 
           <div className="space-y-2">
