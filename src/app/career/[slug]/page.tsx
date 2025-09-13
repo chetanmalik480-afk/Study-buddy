@@ -72,20 +72,22 @@ export default function CareerDetailsPage() {
 
     if (error || !result) {
         return (
-            <div className="flex flex-col items-center justify-center p-8 text-center">
-                <h2 className="font-headline text-3xl text-destructive mb-4">Oops!</h2>
-                <p className="text-lg text-muted-foreground mb-6">{error || 'Could not load career details.'}</p>
-                <Button onClick={handleGoBack}>
-                    <ArrowLeft className="mr-2 h-4 w-4" />
-                    Go Back
-                </Button>
+            <div className="flex flex-col items-center justify-center p-8 text-center h-screen">
+                <div className="bg-card p-8 rounded-lg shadow-lg">
+                    <h2 className="font-headline text-3xl text-destructive mb-4">Oops!</h2>
+                    <p className="text-lg text-muted-foreground mb-6">{error || 'Could not load career details.'}</p>
+                    <Button onClick={handleGoBack}>
+                        <ArrowLeft className="mr-2 h-4 w-4" />
+                        Go Back
+                    </Button>
+                </div>
             </div>
         )
     }
 
     return (
-        <div className="w-full">
-            <Button onClick={handleGoBack} variant="outline" className="mb-4">
+        <div className="w-full py-8">
+             <Button onClick={handleGoBack} variant="outline" className="mb-4 ml-4 md:ml-0">
                 <ArrowLeft className="mr-2 h-4 w-4" />
                 Back to Career Discovery
             </Button>

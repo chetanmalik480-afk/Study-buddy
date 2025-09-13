@@ -1,20 +1,28 @@
-import { useState, useMemo } from 'react';
+import { useMemo } from 'react';
 import Image from 'next/image';
 import type { AnalyzeQuizAnswersOutput } from '@/ai/flows/analyze-quiz-answers';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
-import { RefreshCw, Milestone, TrendingUp, DollarSign, BarChart, Users } from 'lucide-react';
+import { RefreshCw, TrendingUp, DollarSign, BarChart, Users, BookOpen, Target, Briefcase, Award, CheckCircle2 } from 'lucide-react';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
 import { Checkbox } from './ui/checkbox';
 import { Label } from './ui/label';
 import { Progress } from './ui/progress';
-import { Avatar, AvatarFallback, AvatarImage } from './ui/avatar';
+import { Avatar, AvatarFallback } from './ui/avatar';
+import { useProgressStore } from '@/stores/progress-store';
+import { useToast } from '@/hooks/use-toast';
 
 type ResultsScreenProps = {
   result: AnalyzeQuizAnswersOutput;
   onRetake: () => void;
+};
+
+type RoadmapItem = {
+    id: string;
+    title: string;
+    description: string;
 };
 
 const formatCurrency = (value: number) => {
@@ -25,18 +33,86 @@ const formatCurrency = (value: number) => {
   }).format(value);
 };
 
+const RoadmapCategory = ({ title, icon, items, careerTitle }: { title: string; icon: React.ReactNode; items: RoadmapItem[]; careerTitle: string; }) => {
+    const { completedSteps, toggleStep } = useProgressStore();
+    const { toast } = useToast();
+
+    if (!items || items.length === 0) return null;
+
+    const handleStepToggle = (itemId: string, itemTitle: string) => {
+        toggleStep(careerTitle, itemId);
+        const isCompleted = !!completedSteps[careerTitle]?.[itemId];
+        // Give toast notification only when completing, not un-completing
+        if (!isCompleted) {
+            toast({
+                title: "Progress Unlocked!",
+                description: `Great job on finishing: "${itemTitle}"`,
+            });
+        }
+    };
+
+    return (
+        <div className="mt-4">
+            <h4 className="flex items-center gap-2 font-semibold text-lg">
+                {icon}
+                {title}
+            </h4>
+            <div className="mt-2 space-y-2">
+                {items.map((item) => (
+                    <div
+                        key={item.id}
+                        className="flex items-start gap-4 rounded-lg border p-3 has-[[data-state=checked]]:bg-secondary"
+                    >
+                        <Checkbox
+                            id={item.id}
+                            checked={!!completedSteps[careerTitle]?.[item.id]}
+                            onCheckedChange={() => handleStepToggle(item.id, item.title)}
+                            className="mt-1"
+                        />
+                        <div className="grid gap-0.5">
+                            <Label htmlFor={item.id} className="font-medium cursor-pointer">
+                                {item.title}
+                            </Label>
+                            <p className="text-sm text-muted-foreground">{item.description}</p>
+                        </div>
+                    </div>
+                ))}
+            </div>
+        </div>
+    );
+};
+
+
 export default function ResultsScreen({ result, onRetake }: ResultsScreenProps) {
   const { careerRecommendation, marketData } = result;
   const { title, description, imageUrl, guidance, roadmap, mentors } = careerRecommendation;
 
-  const [completedSteps, setCompletedSteps] = useState<Record<number, boolean>>({});
+  const { completedSteps } = useProgressStore();
 
-  const handleStepToggle = (step: number) => {
-    setCompletedSteps(prev => ({ ...prev, [step]: !prev[step] }));
-  };
+  const { totalSteps, completedStepsCount } = useMemo(() => {
+    let total = 0;
+    let completed = 0;
+    const careerProgress = completedSteps[title] || {};
 
-  const completedCount = useMemo(() => Object.values(completedSteps).filter(Boolean).length, [completedSteps]);
-  const progressPercentage = (completedCount / roadmap.length) * 100;
+    roadmap.forEach(phase => {
+        const categories = [phase.skills, phase.courses, phase.projects, phase.internships, phase.certificates];
+        categories.forEach(category => {
+            if (category) {
+                total += category.length;
+                category.forEach(item => {
+                    if (careerProgress[item.id]) {
+                        completed++;
+                    }
+                });
+            }
+        });
+    });
+
+    return { totalSteps: total, completedStepsCount: completed };
+  }, [roadmap, completedSteps, title]);
+  
+  const progressPercentage = totalSteps > 0 ? (completedStepsCount / totalSteps) * 100 : 0;
+
 
   return (
     <Card className="overflow-hidden border-2 shadow-lg animate-in fade-in-0 zoom-in-95 duration-500">
@@ -110,31 +186,29 @@ export default function ResultsScreen({ result, onRetake }: ResultsScreenProps) 
         <div>
           <h3 className="text-2xl font-headline text-accent mb-2">Your Career Roadmap</h3>
           <p className="text-muted-foreground mb-4">{guidance}</p>
+          
           <div className="space-y-2 mb-4">
-            <Label>Progress: {completedCount} of {roadmap.length} steps completed</Label>
+            <Label>Overall Progress: {completedStepsCount} of {totalSteps} items completed</Label>
             <Progress value={progressPercentage} />
           </div>
-          <div className="space-y-2">
-            {roadmap.sort((a,b) => a.step - b.step).map((item) => (
-              <div
-                key={item.step}
-                className="flex items-start gap-4 rounded-lg border p-4 has-[[data-state=checked]]:bg-secondary"
-              >
-                <Checkbox
-                  id={`step-${item.step}`}
-                  checked={!!completedSteps[item.step]}
-                  onCheckedChange={() => handleStepToggle(item.step)}
-                  className="mt-1"
-                />
-                <div className="grid gap-1.5">
-                  <Label htmlFor={`step-${item.step}`} className="text-lg font-semibold cursor-pointer">
-                    Step {item.step}: {item.title}
-                  </Label>
-                  <p className="text-muted-foreground">{item.description}</p>
-                </div>
-              </div>
+
+          <Accordion type="single" collapsible defaultValue="phase-0" className="w-full">
+            {roadmap.sort((a,b) => a.phase.localeCompare(b.phase)).map((phase, index) => (
+              <AccordionItem key={index} value={`phase-${index}`}>
+                <AccordionTrigger className="text-xl font-semibold">
+                  {phase.phase}
+                </AccordionTrigger>
+                <AccordionContent>
+                  <p className="text-muted-foreground mb-4">{phase.description}</p>
+                  <RoadmapCategory title="Skills to Learn" icon={<CheckCircle2 className="text-blue-500" />} items={phase.skills} careerTitle={title} />
+                  <RoadmapCategory title="Courses & Learning" icon={<BookOpen className="text-green-500" />} items={phase.courses} careerTitle={title} />
+                  <RoadmapCategory title="Projects to Build" icon={<Target className="text-purple-500" />} items={phase.projects} careerTitle={title} />
+                  <RoadmapCategory title="Internships & Experience" icon={<Briefcase className="text-orange-500" />} items={phase.internships} careerTitle={title} />
+                  <RoadmapCategory title="Certificates" icon={<Award className="text-yellow-500" />} items={phase.certificates} careerTitle={title} />
+                </AccordionContent>
+              </AccordionItem>
             ))}
-          </div>
+          </Accordion>
         </div>
 
         {mentors && mentors.length > 0 && (
@@ -167,7 +241,7 @@ export default function ResultsScreen({ result, onRetake }: ResultsScreenProps) 
       <CardFooter>
         <Button onClick={onRetake} variant="outline">
           <RefreshCw className="mr-2 h-4 w-4" />
-          Retake Quiz
+          Start Over
         </Button>
       </CardFooter>
     </Card>

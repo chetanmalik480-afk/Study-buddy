@@ -37,6 +37,12 @@ const MarketDataOutputSchema = z.object({
   trending: z.boolean().describe('Whether the career is currently trending.'),
 });
 
+const RoadmapItemSchema = z.object({
+  id: z.string().describe("A unique ID for the roadmap item (e.g., 'skill-python')."),
+  title: z.string().describe("The title of the roadmap item (e.g., 'Learn Python Basics')."),
+  description: z.string().describe("A brief description of the item."),
+});
+
 const AnalyzeQuizAnswersOutputSchema = z.object({
   careerRecommendation: z.object({
     title: z.string().describe('The title of the recommended career.'),
@@ -44,10 +50,14 @@ const AnalyzeQuizAnswersOutputSchema = z.object({
     imageUrl: z.string().describe('An image URL representing the recommended career.'),
     guidance: z.string().describe('General guidance and advice for pursuing this career path, personalized to the user\'s profile.'),
     roadmap: z.array(z.object({
-      step: z.number().describe('The step number in the roadmap.'),
-      title: z.string().describe('The title of the roadmap step.'),
-      description: z.string().describe('A detailed description of the roadmap step.'),
-    })).describe('A step-by-step roadmap to achieve the recommended career, tailored to the user\'s education and interests.'),
+        phase: z.string().describe("The title of the timeline phase (e.g., 'Months 1-3: Foundational Skills')."),
+        description: z.string().describe("A brief overview of what to focus on during this phase."),
+        skills: z.array(RoadmapItemSchema).describe("A list of key skills to learn in this phase."),
+        courses: z.array(RoadmapItemSchema).describe("A list of recommended courses or learning resources."),
+        projects: z.array(RoadmapItemSchema).describe("A list of suggested projects to build."),
+        internships: z.array(RoadmapItemSchema).describe("A list of goals or types of internships to look for."),
+        certificates: z.array(RoadmapItemSchema).describe("A list of relevant certificates to earn."),
+    })).describe('A step-by-step roadmap timeline to achieve the recommended career, tailored to the user\'s education and interests.'),
     mentors: z.array(z.object({
       name: z.string().describe("The mentor's name."),
       title: z.string().describe("The mentor's current title or role."),
@@ -91,7 +101,7 @@ const prompt = ai.definePrompt({
   1.  A career recommendation with a specific title and a short, engaging description.
   2.  An image URL that is visually representative of the recommended career.
   3.  Personalized guidance for pursuing this path. Address the user by name ({{{userProfile.name}}}). Your advice should directly reference their education ({{{userProfile.education}}}), age ({{{userProfile.age}}}), and interests to make it feel unique and relevant.
-  4.  A step-by-step roadmap with at least 3 steps. The roadmap should be tailored to their current educational background. For example, if they are in high school, the steps should be different than for someone with a Bachelor's degree.
+  4.  A detailed, timeline-based roadmap with at least 2-3 phases (e.g., Months 1-3, Months 4-6, Year 1). Each phase must contain specific, actionable items for each of these categories: 'skills', 'courses', 'projects', 'internships', and 'certificates'. Each item within these categories must have a unique 'id', a 'title', and a 'description'. The roadmap should be tailored to their current educational background.
   5.  A list of 3 fictional but realistic mentors who could guide the user. The mentors should have diverse backgrounds and titles relevant to the recommended career. Make their bios compelling. Mentor images should be professional-looking headshots.
   6.  After deciding on a career recommendation, you MUST use the getMarketData tool to fetch the latest market data for the recommended career title and include it in your response.
 
