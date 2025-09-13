@@ -22,6 +22,7 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import ChatDialog from '@/components/chat-dialog';
+import { ThemeToggle } from '@/components/theme-toggle';
 
 type AppState = 'welcome' | 'profile' | 'career-discovery' | 'loading' | 'results';
 
@@ -142,32 +143,35 @@ export default function Home() {
             <Compass className="h-6 w-6" />
             <h1 className="font-headline text-2xl font-semibold">Study Buddy</h1>
           </div>
-          {appState === 'career-discovery' && (
-              <div className="flex items-center gap-2">
-                <Tooltip>
-                  <TooltipTrigger asChild>
-                    <Button onClick={handleStartChat} variant="ghost" size="icon">
-                      <Bot className="h-5 w-5" />
-                      <span className="sr-only">Chat with AI Mentor</span>
-                    </Button>
-                  </TooltipTrigger>
-                  <TooltipContent>
-                    <p>Chat with AI Mentor</p>
-                  </TooltipContent>
-                </Tooltip>
-                <Tooltip>
-                  <TooltipTrigger asChild>
-                    <Button onClick={handleStartQuiz} variant="ghost" size="icon">
-                      <Gamepad2 className="h-5 w-5" />
-                       <span className="sr-only">Take Personality Test</span>
-                    </Button>
-                  </TooltipTrigger>
-                  <TooltipContent>
-                    <p>Take Personality Test</p>
-                  </TooltipContent>
-                </Tooltip>
-              </div>
-          )}
+          <div className="flex items-center gap-2">
+            <ThemeToggle />
+            {appState === 'career-discovery' && (
+                <>
+                  <Tooltip>
+                    <TooltipTrigger asChild>
+                      <Button onClick={handleStartChat} variant="ghost" size="icon">
+                        <Bot className="h-5 w-5" />
+                        <span className="sr-only">Chat with AI Mentor</span>
+                      </Button>
+                    </TooltipTrigger>
+                    <TooltipContent>
+                      <p>Chat with AI Mentor</p>
+                    </TooltipContent>
+                  </Tooltip>
+                  <Tooltip>
+                    <TooltipTrigger asChild>
+                      <Button onClick={handleStartQuiz} variant="ghost" size="icon">
+                        <Gamepad2 className="h-5 w-5" />
+                         <span className="sr-only">Take Personality Test</span>
+                      </Button>
+                    </TooltipTrigger>
+                    <TooltipContent>
+                      <p>Take Personality Test</p>
+                    </TooltipContent>
+                  </Tooltip>
+                </>
+            )}
+          </div>
         </header>
         <main className="flex w-full flex-1 items-center justify-center">
           <div className="w-full max-w-2xl transition-all duration-300 ease-in-out">
