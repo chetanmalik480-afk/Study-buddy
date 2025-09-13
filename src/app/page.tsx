@@ -2,8 +2,9 @@
 
 import { useState, useEffect } from 'react';
 import { analyzeQuizAnswers, type AnalyzeQuizAnswersInput, type AnalyzeQuizAnswersOutput } from '@/ai/flows/analyze-quiz-answers';
-import { saveQuizResult } from '@/app/actions';
+import { saveQuizResult, getUserProfile, saveUserProfile } from '@/app/actions';
 import WelcomeScreen from '@/components/welcome-screen';
+import ProfileSetup from '@/components/profile-setup';
 import Quiz from '@/components/quiz';
 import LoadingScreen from '@/components/loading-screen';
 import ResultsScreen from '@/components/results-screen';
@@ -12,22 +13,50 @@ import { Compass, LogOut } from 'lucide-react';
 import { useAuth, AuthProvider } from '@/hooks/use-auth';
 import { Button } from '@/components/ui/button';
 
-type AppState = 'welcome' | 'quiz' | 'loading' | 'results';
+type AppState = 'welcome' | 'profileSetup' | 'quiz' | 'loading' | 'results';
 
 function AppContent() {
   const { user, loading, signOut } = useAuth();
-  const [appState, setAppState] = useState<AppState>('quiz');
+  const [appState, setAppState] = useState<AppState>('welcome');
   const [result, setResult] = useState<AnalyzeQuizAnswersOutput | null>(null);
   const { toast } = useToast();
 
   useEffect(() => {
-    if (!loading && !user) {
-      setAppState('welcome');
-      setResult(null);
-    } else if (user && appState === 'welcome') {
-      setAppState('quiz');
+    const checkProfile = async () => {
+      if (user) {
+        const profile = await getUserProfile(user.uid);
+        if (profile) {
+          setAppState('quiz');
+        } else {
+          setAppState('profileSetup');
+        }
+      } else if (!loading) {
+        setAppState('welcome');
+        setResult(null);
+      }
+    };
+    checkProfile();
+  }, [user, loading]);
+
+
+  const handleFinishProfileSetup = async (profileData: any) => {
+    if(!user) return;
+    try {
+        await saveUserProfile(user.uid, profileData);
+        toast({
+            title: "Profile Saved!",
+            description: "Your profile has been successfully saved.",
+        });
+        setAppState('quiz');
+    } catch(error) {
+        console.error('Error saving profile:', error);
+        toast({
+            variant: 'destructive',
+            title: 'Uh oh! Something went wrong.',
+            description: "We couldn't save your profile. Please try again.",
+        });
     }
-  }, [user, loading, appState]);
+  }
 
 
   const handleFinishQuiz = async (answers: AnalyzeQuizAnswersInput['answers']) => {
@@ -65,6 +94,8 @@ function AppContent() {
 
   const renderContent = () => {
     switch (appState) {
+      case 'profileSetup':
+        return <ProfileSetup onFinish={handleFinishProfileSetup} />;
       case 'quiz':
         return <Quiz onFinish={handleFinishQuiz} />;
       case 'loading':
