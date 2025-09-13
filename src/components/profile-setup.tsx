@@ -139,7 +139,9 @@ export default function ProfileSetup({ onFinish }: ProfileSetupProps) {
                         <SelectItem value="business">Business</SelectItem>
                         <SelectItem value="medicine">Medicine</SelectItem>
                         <SelectItem value="arts">Arts</SelectItem>
-                        <SelectItem value="farming">Farming</SelectItem>
+                        <SelectItem value="agriculture">Agriculture</SelectItem>
+                        <SelectItem value="marketing">Marketing</SelectItem>
+                        <SelectItem value="management">Management</SelectItem>
                       </SelectContent>
                     </Select>
                   )}

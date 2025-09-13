@@ -26,7 +26,7 @@ export const careerData: CareerInfo[] = [
             'Potential for entrepreneurship and starting your own venture.',
             'Strong networking opportunities to build professional relationships.'
         ],
-        exampleCareers: ['Marketing Manager', 'Financial Analyst', 'Management Consultant', 'Human Resources']
+        exampleCareers: ['Financial Analyst', 'Management Consultant', 'Human Resources', 'Operations Manager']
     },
     {
         id: 'medicine',
@@ -51,8 +51,8 @@ export const careerData: CareerInfo[] = [
         exampleCareers: ['Graphic Designer', 'Musician', 'Writer', 'Animator']
     },
     {
-        id: 'farming',
-        title: 'Farming',
+        id: 'agriculture',
+        title: 'Agriculture',
         benefits: [
             'Work outdoors and connect with nature.',
             'Contribute to food security and sustainable agriculture.',
@@ -60,5 +60,27 @@ export const careerData: CareerInfo[] = [
             'Be your own boss and manage your own land.'
         ],
         exampleCareers: ['Farm Manager', 'Agricultural Scientist', 'Crop Consultant', 'Organic Farmer']
+    },
+    {
+        id: 'marketing',
+        title: 'Marketing',
+        benefits: [
+            'Blend creativity with data to drive business growth.',
+            'Fast-paced environment with constantly evolving trends.',
+            'Wide range of specializations like digital, content, and brand marketing.',
+            'Directly influence customer perception and business success.'
+        ],
+        exampleCareers: ['Digital Marketing Specialist', 'Brand Manager', 'SEO Strategist', 'Social Media Manager']
+    },
+    {
+        id: 'management',
+        title: 'Management',
+        benefits: [
+            'Lead teams and shape organizational strategy.',
+            'Develop strong decision-making and interpersonal skills.',
+            'High-impact roles with significant responsibility.',
+            'Clear pathways for career advancement into executive positions.'
+        ],
+        exampleCareers: ['Project Manager', 'Product Manager', 'General Manager', 'IT Manager']
     }
 ];
