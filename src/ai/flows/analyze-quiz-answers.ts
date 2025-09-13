@@ -40,6 +40,12 @@ const AnalyzeQuizAnswersOutputSchema = z.object({
       title: z.string().describe('The title of the roadmap step.'),
       description: z.string().describe('A detailed description of the roadmap step.'),
     })).describe('A step-by-step roadmap to achieve the recommended career.'),
+    mentors: z.array(z.object({
+      name: z.string().describe("The mentor's name."),
+      title: z.string().describe("The mentor's current title or role."),
+      bio: z.string().describe("A short biography of the mentor, highlighting their experience related to the recommended career."),
+      imageUrl: z.string().describe("A URL for the mentor's profile picture."),
+    })).describe('A list of 3 potential mentors for the recommended career. These should be fictional but realistic.'),
   }),
   marketData: MarketDataOutputSchema.optional().describe('The market data for the recommended career.'),
 });
@@ -59,32 +65,13 @@ const prompt = ai.definePrompt({
   Answers: {{{answers}}}
 
   Based on these answers, recommend a career, provide a title, a short description, and an image URL for the career.
-  Also provide general guidance for pursuing this career, and a step-by-step roadmap with at least 3 steps.
-  The image should be representative of the career and be visually appealing.
+  Also provide general guidance for pursuing this career, a step-by-step roadmap with at least 3 steps, and a list of 3 fictional but realistic mentors.
+  The images should be representative of the career and be visually appealing. Mentor images should be professional headshots.
 
   After recommending a career, use the getMarketData tool to fetch real-time market data for the recommended career title.
   Include this data in your final response.
 
-  Respond in a structured JSON format. For example:
-
-  {
-    "careerRecommendation": {
-      "title": "Software Engineer",
-      "description": "Develops software applications.",
-      "imageUrl": "https://example.com/software-engineer.jpg",
-      "guidance": "Becoming a software engineer requires a strong foundation in computer science and programming. Continuous learning is key as the field is always evolving.",
-      "roadmap": [
-        { "step": 1, "title": "Learn to Code", "description": "Start with fundamental programming languages like Python or JavaScript. Use online resources, tutorials, and build small projects to practice." },
-        { "step": 2, "title": "Build a Portfolio", "description": "Create a portfolio of projects to showcase your skills to potential employers. Contribute to open-source projects to gain experience." },
-        { "step": 3, "title": "Gain Experience", "description": "Apply for internships or entry-level positions. Network with other professionals in the field." }
-      ]
-    },
-    "marketData": {
-      "salary": { "low": 75000, "high": 150000, "average": 110000 },
-      "demand": "High",
-      "trending": true
-    }
-  }`,
+  Respond in a structured JSON format.`,
 });
 
 const analyzeQuizAnswersFlow = ai.defineFlow(

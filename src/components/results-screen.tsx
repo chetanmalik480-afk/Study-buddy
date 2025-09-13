@@ -1,11 +1,16 @@
+import { useState, useMemo } from 'react';
 import Image from 'next/image';
 import type { AnalyzeQuizAnswersOutput } from '@/ai/flows/analyze-quiz-answers';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
-import { RefreshCw, Milestone, TrendingUp, DollarSign, BarChart } from 'lucide-react';
+import { RefreshCw, Milestone, TrendingUp, DollarSign, BarChart, Users } from 'lucide-react';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
+import { Checkbox } from './ui/checkbox';
+import { Label } from './ui/label';
+import { Progress } from './ui/progress';
+import { Avatar, AvatarFallback, AvatarImage } from './ui/avatar';
 
 type ResultsScreenProps = {
   result: AnalyzeQuizAnswersOutput;
@@ -22,7 +27,16 @@ const formatCurrency = (value: number) => {
 
 export default function ResultsScreen({ result, onRetake }: ResultsScreenProps) {
   const { careerRecommendation, marketData } = result;
-  const { title, description, imageUrl, guidance, roadmap } = careerRecommendation;
+  const { title, description, imageUrl, guidance, roadmap, mentors } = careerRecommendation;
+
+  const [completedSteps, setCompletedSteps] = useState<Record<number, boolean>>({});
+
+  const handleStepToggle = (step: number) => {
+    setCompletedSteps(prev => ({ ...prev, [step]: !prev[step] }));
+  };
+
+  const completedCount = useMemo(() => Object.values(completedSteps).filter(Boolean).length, [completedSteps]);
+  const progressPercentage = (completedCount / roadmap.length) * 100;
 
   return (
     <Card className="overflow-hidden border-2 shadow-lg animate-in fade-in-0 zoom-in-95 duration-500">
@@ -96,25 +110,56 @@ export default function ResultsScreen({ result, onRetake }: ResultsScreenProps) 
         <div>
           <h3 className="text-2xl font-headline text-accent mb-2">Your Career Roadmap</h3>
           <p className="text-muted-foreground mb-4">{guidance}</p>
-          <Accordion type="single" collapsible className="w-full" defaultValue="item-1">
-            {roadmap.sort((a,b) => a.step - b.step).map((item, index) => (
-              <AccordionItem key={index} value={`item-${item.step}`}>
-                <AccordionTrigger>
-                  <div className="flex items-center gap-4">
-                    <Milestone className="h-6 w-6 text-primary" />
-                    <div className="text-left">
-                      <p className="text-sm text-muted-foreground">Step {item.step}</p>
-                      <p className="font-semibold text-lg">{item.title}</p>
-                    </div>
-                  </div>
-                </AccordionTrigger>
-                <AccordionContent className="pl-14">
-                  {item.description}
-                </AccordionContent>
-              </AccordionItem>
+          <div className="space-y-2 mb-4">
+            <Label>Progress: {completedCount} of {roadmap.length} steps completed</Label>
+            <Progress value={progressPercentage} />
+          </div>
+          <div className="space-y-2">
+            {roadmap.sort((a,b) => a.step - b.step).map((item) => (
+              <div
+                key={item.step}
+                className="flex items-start gap-4 rounded-lg border p-4 has-[[data-state=checked]]:bg-secondary"
+              >
+                <Checkbox
+                  id={`step-${item.step}`}
+                  checked={!!completedSteps[item.step]}
+                  onCheckedChange={() => handleStepToggle(item.step)}
+                  className="mt-1"
+                />
+                <div className="grid gap-1.5">
+                  <Label htmlFor={`step-${item.step}`} className="text-lg font-semibold cursor-pointer">
+                    Step {item.step}: {item.title}
+                  </Label>
+                  <p className="text-muted-foreground">{item.description}</p>
+                </div>
+              </div>
             ))}
-          </Accordion>
+          </div>
         </div>
+
+        {mentors && mentors.length > 0 && (
+          <div>
+            <h3 className="text-2xl font-headline text-accent mb-4 flex items-center gap-2">
+              <Users />
+              Find a Mentor
+            </h3>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              {mentors.map((mentor, index) => (
+                <Card key={index} className="flex flex-col items-center text-center p-4">
+                    <Avatar className="w-24 h-24 mb-4 border-4 border-primary">
+                        <AvatarImage src={mentor.imageUrl} alt={mentor.name} unoptimized/>
+                        <AvatarFallback>{mentor.name.charAt(0)}</AvatarFallback>
+                    </Avatar>
+                    <CardTitle className="text-xl">{mentor.name}</CardTitle>
+                    <CardDescription className="text-primary font-semibold">{mentor.title}</CardDescription>
+                    <CardContent className="text-sm text-muted-foreground mt-2 p-0">
+                        <p>{mentor.bio}</p>
+                    </CardContent>
+                </Card>
+              ))}
+            </div>
+          </div>
+        )}
 
       </CardContent>
       <CardFooter>
