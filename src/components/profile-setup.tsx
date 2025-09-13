@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState, useEffect } from 'react';
@@ -47,7 +48,17 @@ export default function ProfileSetup({ onFinish }: ProfileSetupProps) {
     reset,
   } = useForm<ProfileFormValues>({
     resolver: zodResolver(profileSchema),
-    defaultValues: userData || {},
+    defaultValues: {
+      name: '',
+      age: undefined,
+      education: '',
+      interest: '',
+      photo: '',
+      resume: '',
+      linkedinUrl: '',
+      githubUrl: '',
+      ...userData,
+    },
   });
 
   useEffect(() => {

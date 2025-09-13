@@ -65,7 +65,12 @@ export default function Home() {
   };
 
   const handleProfileFinish = (data: AnalyzeQuizAnswersInput['userProfile']) => {
-    setUserData(data);
+    const cleanedData = {
+      ...data,
+      githubUrl: data.githubUrl || undefined,
+      linkedinUrl: data.linkedinUrl || undefined,
+    };
+    setUserData(cleanedData);
     updateStateAndUrl('career-discovery');
   };
 
@@ -93,7 +98,11 @@ export default function Home() {
     try {
       const recommendation = await analyzeQuizAnswers({ 
         answers,
-        userProfile: userData,
+        userProfile: {
+          ...userData,
+          githubUrl: userData.githubUrl || undefined,
+          linkedinUrl: userData.linkedinUrl || undefined,
+        },
       });
       setResult(recommendation);
       updateStateAndUrl('results');

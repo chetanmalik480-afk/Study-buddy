@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState, useEffect } from 'react';
@@ -44,7 +45,12 @@ export default function CareerDetailsPage() {
             setIsLoading(true);
             setError(null);
             try {
-                const details = await getCareerDetails({ careerTitle, userProfile: userData });
+                const userProfile: GetCareerDetailsInput['userProfile'] = {
+                    ...userData,
+                    githubUrl: userData.githubUrl || undefined,
+                    linkedinUrl: userData.linkedinUrl || undefined,
+                };
+                const details = await getCareerDetails({ careerTitle, userProfile });
                 setResult(details);
             } catch (err) {
                 console.error("Error fetching career details:", err);
