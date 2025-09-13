@@ -80,10 +80,12 @@ const prompt = ai.definePrompt({
   {{{userProfile.resume}}}
   {{/if}}
   
+  {{#if answers}}
   Quiz Answers:
   {{{answers}}}
+  {{/if}}
 
-  Based on a holistic analysis of the user's profile and their quiz answers, recommend a single, specific career path.
+  Based on a holistic analysis of the user's profile (and their quiz answers, if provided), recommend a single, specific career path. If quiz answers are not provided, base your recommendation solely on the user's profile information.
 
   Your response MUST include:
   1.  A career recommendation with a specific title and a short, engaging description.

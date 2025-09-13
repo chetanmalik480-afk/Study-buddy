@@ -61,11 +61,16 @@ export default function Home() {
     setResult(null);
     setAppState('quiz');
   };
+  
+  const handleSkipQuiz = () => {
+    // Call the AI with an empty set of answers
+    handleFinishQuiz({});
+  };
 
   const renderContent = () => {
     switch (appState) {
       case 'career-discovery':
-        return <CareerDiscovery onStartQuiz={handleStartQuiz} userName={userData?.name} userInterest={userData?.interest} />;
+        return <CareerDiscovery onStartQuiz={handleStartQuiz} onSkipQuiz={handleSkipQuiz} userName={userData?.name} userInterest={userData?.interest} />;
       case 'quiz':
         return <Quiz onFinish={handleFinishQuiz} />;
       case 'loading':

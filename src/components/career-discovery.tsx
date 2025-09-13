@@ -6,11 +6,12 @@ import { Badge } from './ui/badge';
 
 type CareerDiscoveryProps = {
     onStartQuiz: () => void;
+    onSkipQuiz: () => void;
     userName?: string;
     userInterest?: string;
 };
 
-export default function CareerDiscovery({ onStartQuiz, userName, userInterest }: CareerDiscoveryProps) {
+export default function CareerDiscovery({ onStartQuiz, onSkipQuiz, userName, userInterest }: CareerDiscoveryProps) {
     const interestInfo = careerData.find(c => c.id === userInterest);
 
     return (
@@ -49,12 +50,15 @@ export default function CareerDiscovery({ onStartQuiz, userName, userInterest }:
                 )}
                  <div>
                     <p className="text-muted-foreground mt-4">
-                        Ready to dive deeper? The following quiz will help us pinpoint the perfect role for you within this field.
+                        Take our short quiz for a personalized recommendation, or get a suggestion based on your profile now.
                     </p>
                 </div>
             </CardContent>
-            <CardFooter>
-                <Button onClick={onStartQuiz} className="ml-auto">
+            <CardFooter className="flex-col sm:flex-row justify-end gap-2">
+                 <Button onClick={onSkipQuiz} variant="secondary">
+                    Get Recommendation Now
+                </Button>
+                <Button onClick={onStartQuiz}>
                     Take the Quiz
                     <ArrowRight className="ml-2 h-4 w-4" />
                 </Button>
