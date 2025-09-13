@@ -1,17 +1,18 @@
 
+
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
-import { CheckCircle2, TrendingUp, Star } from 'lucide-react';
+import { CheckCircle2, TrendingUp, Star, ArrowLeft } from 'lucide-react';
 import { careerData } from '@/lib/career-data';
 import { Badge } from './ui/badge';
 import { useProfileStore } from '@/stores/profile-store';
 import { cn } from '@/lib/utils';
-import DailyTask from './daily-task';
 
 type CareerDiscoveryProps = {
     onStartQuiz: () => void;
     onSkipQuiz: () => void;
+    onBack: () => void;
 };
 
 const FitBadge = ({ fit }: { fit: 'low' | 'medium' | 'high' }) => {
@@ -42,7 +43,7 @@ const DemandBadge = ({ demand }: { demand: 'Low' | 'Medium' | 'High' }) => {
     )
 }
 
-export default function CareerDiscovery({ onStartQuiz, onSkipQuiz }: CareerDiscoveryProps) {
+export default function CareerDiscovery({ onStartQuiz, onSkipQuiz, onBack }: CareerDiscoveryProps) {
     const { userData } = useProfileStore();
     const interestInfo = careerData.find(c => c.id === userData?.interest);
 
@@ -95,8 +96,12 @@ export default function CareerDiscovery({ onStartQuiz, onSkipQuiz }: CareerDisco
                     </p>
                 </div>
             </CardContent>
-            <CardFooter className="flex-col sm:flex-row justify-end gap-2">
-                 <Button onClick={onSkipQuiz} variant="secondary">
+            <CardFooter className="flex-col sm:flex-row justify-between items-center gap-2">
+                 <Button onClick={onBack} variant="ghost" size="icon">
+                    <ArrowLeft className="h-4 w-4" />
+                    <span className="sr-only">Go Back</span>
+                 </Button>
+                 <Button onClick={onSkipQuiz}>
                     Get Recommendation Now
                 </Button>
             </CardFooter>

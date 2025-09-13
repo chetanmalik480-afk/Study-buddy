@@ -24,7 +24,7 @@ import {
 } from "@/components/ui/tooltip";
 import ChatDialog from '@/components/chat-dialog';
 import { ThemeToggle } from '@/components/theme-toggle';
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 
 
 type AppState = 'welcome' | 'profile' | 'career-discovery' | 'loading' | 'results';
@@ -134,13 +134,17 @@ export default function Home() {
   const handleEditProfile = () => {
     updateStateAndUrl('profile');
   };
+  
+  const handleBackToProfile = () => {
+    updateStateAndUrl('profile');
+  };
 
   const renderContent = () => {
     switch (appState) {
       case 'profile':
         return <ProfileSetup onFinish={handleProfileFinish} />;
       case 'career-discovery':
-        return <CareerDiscovery onStartQuiz={handleStartQuiz} onSkipQuiz={handleSkipQuiz} />;
+        return <CareerDiscovery onStartQuiz={handleStartQuiz} onSkipQuiz={handleSkipQuiz} onBack={handleBackToProfile} />;
       case 'loading':
         return <LoadingScreen />;
       case 'results':
@@ -161,7 +165,7 @@ export default function Home() {
                 <TooltipTrigger asChild>
                   <Button variant="ghost" size="icon" onClick={handleEditProfile} className="rounded-full">
                     <Avatar className="h-8 w-8">
-                      <AvatarImage src={userData.photo || undefined} alt="Profile Photo" />
+                      
                       <AvatarFallback>{userData.name.charAt(0)}</AvatarFallback>
                     </Avatar>
                   </Button>
