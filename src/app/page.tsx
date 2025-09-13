@@ -2,7 +2,7 @@
 
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, Suspense } from 'react';
 import { analyzeQuizAnswers, type AnalyzeQuizAnswersInput, type AnalyzeQuizAnswersOutput } from '@/ai/flows/analyze-quiz-answers';
 import WelcomeScreen from '@/components/welcome-screen';
 import ProfileSetup from '@/components/profile-setup';
@@ -38,7 +38,7 @@ import { translateContent } from '@/ai/flows/translate-content';
 
 type AppState = 'welcome' | 'profile' | 'career-discovery' | 'loading' | 'results';
 
-export default function Home() {
+function PageContent() {
   const [appState, setAppState] = useState<AppState>('welcome');
   const [result, setResult] = useState<AnalyzeQuizAnswersOutput | null>(null);
   const [isQuizOpen, setIsQuizOpen] = useState(false);
@@ -315,5 +315,13 @@ export default function Home() {
          {userData && <ChatDialog open={isChatOpen} onOpenChange={setIsChatOpen} userProfile={userData} />}
       </div>
     </TooltipProvider>
+  );
+}
+
+export default function Home() {
+  return (
+    <Suspense fallback={<LoadingScreen />}>
+      <PageContent />
+    </Suspense>
   );
 }
