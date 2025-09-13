@@ -1,8 +1,13 @@
+export type CareerExample = {
+    title: string;
+    description: string;
+};
+
 export type CareerInfo = {
     id: string;
     title: string;
     benefits: string[];
-    exampleCareers: string[];
+    exampleCareers: CareerExample[];
 };
 
 export const careerData: CareerInfo[] = [
@@ -15,7 +20,12 @@ export const careerData: CareerInfo[] = [
             'Competitive salaries and strong career growth potential.',
             'Flexible work environments, including remote options.'
         ],
-        exampleCareers: ['Software Engineer', 'Data Scientist', 'UX/UI Designer', 'Cybersecurity Analyst']
+        exampleCareers: [
+            { title: 'Software Engineer', description: 'Designs, develops, and maintains software applications. A creative and problem-solving role at the heart of the tech industry.' },
+            { title: 'Data Scientist', description: 'Analyzes large, complex data sets to extract valuable insights and inform business decisions. A highly sought-after role in the age of big data.' },
+            { title: 'UX/UI Designer', description: 'Focuses on creating intuitive, accessible, and enjoyable user experiences for websites and applications. Blends creativity with user-centric research.' },
+            { title: 'Cybersecurity Analyst', description: 'Protects an organization\'s computer systems and networks from security breaches and cyber threats. A critical role in today\'s digital world.' }
+        ]
     },
     {
         id: 'business',
@@ -26,7 +36,12 @@ export const careerData: CareerInfo[] = [
             'Potential for entrepreneurship and starting your own venture.',
             'Strong networking opportunities to build professional relationships.'
         ],
-        exampleCareers: ['Financial Analyst', 'Management Consultant', 'Human Resources', 'Operations Manager']
+        exampleCareers: [
+            { title: 'Financial Analyst', description: 'Provides guidance to businesses and individuals making investment decisions. Involves analyzing financial data and market trends.' },
+            { title: 'Management Consultant', description: 'Helps organizations solve problems, improve performance, and maximize growth. A challenging, fast-paced career.' },
+            { title: 'Human Resources', description: 'Manages an organization\'s workforce, from recruitment and training to employee relations and benefits. A people-focused role.' },
+            { title: 'Operations Manager', description: 'Ensures that an organization is running as well as it possibly can, with a smooth, efficient service that meets customer expectations.' }
+        ]
     },
     {
         id: 'medicine',
@@ -37,7 +52,12 @@ export const careerData: CareerInfo[] = [
             'Continuous learning and specialization opportunities.',
             'Respected and trusted profession in the community.'
         ],
-        exampleCareers: ['Doctor', 'Nurse', 'Pharmacist', 'Physical Therapist']
+        exampleCareers: [
+            { title: 'Doctor (Physician)', description: 'Diagnoses and treats illnesses and injuries. Requires extensive education and training but offers a deeply rewarding career.' },
+            { title: 'Registered Nurse', description: 'Provides and coordinates patient care, educates patients and the public about various health conditions, and provides emotional support.' },
+            { title: 'Pharmacist', description: 'Dispenses prescription medications and advises patients on their safe use. Requires expertise in chemistry and pharmacology.' },
+            { title: 'Physical Therapist', description: 'Helps injured or ill people improve their movement and manage their pain. A key role in rehabilitation and recovery.' }
+        ]
     },
     {
         id: 'arts',
@@ -48,7 +68,12 @@ export const careerData: CareerInfo[] = [
             'Diverse career paths from performance to design.',
             'Opportunity to work on unique and varied projects.'
         ],
-        exampleCareers: ['Graphic Designer', 'Musician', 'Writer', 'Animator']
+        exampleCareers: [
+            { title: 'Graphic Designer', description: 'Creates visual concepts, using computer software or by hand, to communicate ideas that inspire, inform, and captivate consumers.' },
+            { title: 'Musician', description: 'Creates, performs, and records music. Can work as a solo artist, in a band, or as a session musician.' },
+            { title: 'Writer / Author', description: 'Develops written content for various media, including books, articles, and scripts. A career for storytellers and communicators.' },
+            { title: 'Animator', description: 'Creates animation and visual effects for everything from films and video games to mobile apps and websites.' }
+        ]
     },
     {
         id: 'agriculture',
@@ -59,7 +84,12 @@ export const careerData: CareerInfo[] = [
             'Opportunities for innovation in agricultural technology (AgriTech).',
             'Be your own boss and manage your own land.'
         ],
-        exampleCareers: ['Farm Manager', 'Agricultural Scientist', 'Crop Consultant', 'Organic Farmer']
+        exampleCareers: [
+            { title: 'Farm Manager', description: 'Oversees the day-to-day operations of a farm, from planting and harvesting to managing staff and finances.' },
+            { title: 'Agricultural Scientist', description: 'Researches ways to improve the efficiency and sustainability of farms and agricultural products.' },
+            { title: 'Crop Consultant', description: 'Advises farmers on how to improve their crop yields and profitability through better management practices.' },
+            { title: 'Organic Farmer', description: 'Cultivates crops or raises livestock without the use of synthetic pesticides, fertilizers, or GMOs.' }
+        ]
     },
     {
         id: 'marketing',
@@ -70,7 +100,12 @@ export const careerData: CareerInfo[] = [
             'Wide range of specializations like digital, content, and brand marketing.',
             'Directly influence customer perception and business success.'
         ],
-        exampleCareers: ['Digital Marketing Specialist', 'Brand Manager', 'SEO Strategist', 'Social Media Manager']
+        exampleCareers: [
+            { title: 'Digital Marketing Specialist', description: 'Develops and implements marketing campaigns that promote a company or its products online, using social media, SEO, and more.' },
+            { title: 'Brand Manager', description: 'Acts as the guardian of a brand, ensuring that all aspects of the brand\'s marketing and messaging are consistent.' },
+            { title: 'SEO Strategist', description: 'Analyzes, reviews, and implements changes to websites so they are optimized for search engines like Google.' },
+            { title: 'Social Media Manager', description: 'Manages a company\'s social media presence, creating engaging content and building a community around the brand.' }
+        ]
     },
     {
         id: 'management',
@@ -81,6 +116,11 @@ export const careerData: CareerInfo[] = [
             'High-impact roles with significant responsibility.',
             'Clear pathways for career advancement into executive positions.'
         ],
-        exampleCareers: ['Project Manager', 'Product Manager', 'General Manager', 'IT Manager']
+        exampleCareers: [
+            { title: 'Project Manager', description: 'Responsible for the planning, procurement, and execution of a project, in any undertaking that has a defined scope, defined start and a defined finish.' },
+            { title: 'Product Manager', description: 'Drives the strategy and roadmap for a product, working with cross-functional teams from design and engineering to marketing and sales.' },
+            { title: 'General Manager', description: 'Oversees a company\'s day-to-day business operations, including revenue and sales growth, expense, cost and margin control.' },
+            { title: 'IT Manager', description: 'Responsible for the secure and effective operation of all computer systems, related applications, hardware, and software used within a company.' }
+        ]
     }
 ];

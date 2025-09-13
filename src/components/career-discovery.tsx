@@ -3,6 +3,7 @@ import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle }
 import { ArrowRight, CheckCircle2 } from 'lucide-react';
 import { careerData } from '@/lib/career-data';
 import { Badge } from './ui/badge';
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 
 type CareerDiscoveryProps = {
     onStartQuiz: () => void;
@@ -28,10 +29,22 @@ export default function CareerDiscovery({ onStartQuiz, onSkipQuiz, userName, use
                 {interestInfo && (
                     <div className="space-y-4">
                         <div>
-                            <h3 className="font-semibold text-lg mb-2">Potential Career Paths</h3>
+                            <h3 className="font-semibold text-lg mb-2">Potential Career Paths (Click to learn more)</h3>
                             <div className="flex flex-wrap gap-2">
                                 {interestInfo.exampleCareers.map(career => (
-                                    <Badge key={career} variant="secondary">{career}</Badge>
+                                    <Dialog key={career.title}>
+                                        <DialogTrigger asChild>
+                                            <Badge variant="secondary" className="cursor-pointer hover:bg-primary/20">{career.title}</Badge>
+                                        </DialogTrigger>
+                                        <DialogContent>
+                                            <DialogHeader>
+                                                <DialogTitle className="font-headline text-2xl text-accent">{career.title}</DialogTitle>
+                                                <DialogDescription className="pt-2">
+                                                    {career.description}
+                                                </DialogDescription>
+                                            </DialogHeader>
+                                        </DialogContent>
+                                    </Dialog>
                                 ))}
                             </div>
                         </div>
