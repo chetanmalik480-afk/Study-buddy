@@ -10,7 +10,17 @@
 
 import {ai} from '@/ai/genkit';
 import {z} from 'genkit';
-import { marketDataTool, MarketDataOutputSchema } from '@/ai/tools/market-data';
+import { marketDataTool } from '@/ai/tools/market-data';
+
+const MarketDataOutputSchema = z.object({
+  salary: z.object({
+    low: z.number().describe('The lower end of the salary range.'),
+    high: z.number().describe('The higher end of the salary range.'),
+    average: z.number().describe('The average salary.'),
+  }),
+  demand: z.string().describe('The current job market demand for this career (e.g., High, Medium, Low).'),
+  trending: z.boolean().describe('Whether the career is currently trending.'),
+});
 
 const AnalyzeQuizAnswersInputSchema = z.object({
   answers: z

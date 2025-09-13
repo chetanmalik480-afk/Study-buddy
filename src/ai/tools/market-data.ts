@@ -12,9 +12,8 @@ import { z } from 'genkit';
 const MarketDataInputSchema = z.object({
   careerTitle: z.string().describe('The title of the career to fetch market data for.'),
 });
-export type MarketDataInput = z.infer<typeof MarketDataInputSchema>;
 
-export const MarketDataOutputSchema = z.object({
+const MarketDataOutputSchema = z.object({
   salary: z.object({
     low: z.number().describe('The lower end of the salary range.'),
     high: z.number().describe('The higher end of the salary range.'),
@@ -23,7 +22,6 @@ export const MarketDataOutputSchema = z.object({
   demand: z.string().describe('The current job market demand for this career (e.g., High, Medium, Low).'),
   trending: z.boolean().describe('Whether the career is currently trending.'),
 });
-export type MarketDataOutput = z.infer<typeof MarketDataOutputSchema>;
 
 export const marketDataTool = ai.defineTool(
   {
