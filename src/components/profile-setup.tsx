@@ -144,7 +144,7 @@ export default function ProfileSetup({ onFinish }: ProfileSetupProps) {
         </CardContent>
         <CardFooter>
           <Button type="submit" disabled={isSubmitting} className="ml-auto">
-            {isSubmitting ? 'Saving...' : 'Continue'}
+            {isSubmitting ? 'Saving...' : 'Start Quiz'}
           </Button>
         </CardFooter>
       </form>

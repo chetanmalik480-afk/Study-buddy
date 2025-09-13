@@ -37,7 +37,7 @@ export default function WelcomeScreen({ onStart }: WelcomeScreenProps) {
             </CardContent>
             <CardFooter className="flex-col items-center justify-center gap-4">
                 <Button onClick={onStart} size="lg" className="w-full sm:w-auto">
-                    Start the Quiz
+                    Start Now
                     <ArrowRight className="ml-2 h-4 w-4" />
                 </Button>
             </CardFooter>

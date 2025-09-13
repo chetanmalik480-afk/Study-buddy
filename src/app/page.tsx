@@ -2,27 +2,30 @@
 
 import { useState } from 'react';
 import { analyzeQuizAnswers, type AnalyzeQuizAnswersInput, type AnalyzeQuizAnswersOutput } from '@/ai/flows/analyze-quiz-answers';
-import WelcomeScreen from '@/components/welcome-screen';
+import ProfileSetup from '@/components/profile-setup';
 import Quiz from '@/components/quiz';
 import LoadingScreen from '@/components/loading-screen';
 import ResultsScreen from '@/components/results-screen';
 import { useToast } from '@/hooks/use-toast';
 import { Compass } from 'lucide-react';
 
-type AppState = 'welcome' | 'quiz' | 'loading' | 'results';
+type AppState = 'profile' | 'quiz' | 'loading' | 'results';
 
 export default function Home() {
-  const [appState, setAppState] = useState<AppState>('welcome');
+  const [appState, setAppState] = useState<AppState>('profile');
   const [result, setResult] = useState<AnalyzeQuizAnswersOutput | null>(null);
+  const [userData, setUserData] = useState(null);
   const { toast } = useToast();
 
-  const handleStartQuiz = () => {
+  const handleProfileFinish = (data: any) => {
+    setUserData(data);
     setAppState('quiz');
   };
 
   const handleFinishQuiz = async (answers: AnalyzeQuizAnswersInput['answers']) => {
     setAppState('loading');
     try {
+      // In a real app, you might pass userData to the analysis
       const recommendation = await analyzeQuizAnswers({ answers });
       setResult(recommendation);
       setAppState('results');
@@ -50,9 +53,9 @@ export default function Home() {
         return <LoadingScreen />;
       case 'results':
         return result && <ResultsScreen result={result} onRetake={handleRetakeQuiz} />;
-      case 'welcome':
+      case 'profile':
       default:
-        return <WelcomeScreen onStart={handleStartQuiz} />;
+        return <ProfileSetup onFinish={handleProfileFinish} />;
     }
   };
 
