@@ -11,7 +11,6 @@
 
 import {ai} from '@/ai/genkit';
 import {z} from 'genkit';
-import {getCareerDetails} from './get-career-details';
 import {marketDataTool} from '../tools/market-data';
 
 // Define a schema for a single message in the chat history
@@ -46,7 +45,7 @@ const chatPrompt = ai.definePrompt({
   name: 'chatWithMentorPrompt',
   input: { schema: ChatWithMentorInputSchema },
   output: { schema: z.string() },
-  tools: [marketDataTool, getCareerDetails],
+  tools: [marketDataTool],
   prompt: `You are a friendly and encouraging career counselor AI named Study Buddy. Your goal is to have a natural conversation with the user to help them explore career paths.
 
   Your persona is helpful, knowledgeable, and slightly playful. Use emojis where appropriate to keep the tone light and engaging.
@@ -66,7 +65,7 @@ const chatPrompt = ai.definePrompt({
 
   Your task is to generate the next response in the conversation.
   - Address the user by name ({{{userProfile.name}}}).
-  - If the user asks for details about a specific career, use the 'getCareerDetails' tool.
+  - If the user asks for details about a specific career, you should inform them that you can provide a detailed analysis and suggest they can get a full report, but you cannot generate it in the chat.
   - If the user asks about salary or job market, use the 'getMarketData' tool.
   - If the conversation is just starting (e.g., only one user message in history), introduce yourself and ask an open-ended question to get things started, like "What's on your mind today?" or "Ready to explore some exciting career paths? 🚀".
   - Keep your responses concise and conversational. Avoid long paragraphs.
