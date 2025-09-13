@@ -19,16 +19,12 @@ const LoadingSpinner = () => (
 
 export default function LoadingScreen() {
   return (
-    <Card className="flex flex-col items-center justify-center p-8 md:p-12 animate-in fade-in duration-500">
-      <CardHeader className="items-center text-center">
-        <LoadingSpinner />
-        <CardTitle className="font-headline text-4xl text-accent mt-6">Analyzing Your Future...</CardTitle>
-      </CardHeader>
-      <CardContent>
-        <p className="text-lg text-muted-foreground text-center">
-          Our AI is charting your course. Please wait a moment while we find the perfect career path for you.
-        </p>
-      </CardContent>
-    </Card>
+    <div className="flex flex-col items-center justify-center p-8 md:p-12">
+      <LoadingSpinner />
+      <h2 className="font-headline text-4xl text-accent mt-6">Loading...</h2>
+      <p className="text-lg text-muted-foreground text-center mt-2">
+        Just a moment, we're getting things ready for you.
+      </p>
+    </div>
   );
 }
