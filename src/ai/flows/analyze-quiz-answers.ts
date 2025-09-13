@@ -10,6 +10,7 @@
 
 import {ai} from '@/ai/genkit';
 import {z} from 'genkit';
+import { marketDataTool, MarketDataOutputSchema } from '@/ai/tools/market-data';
 
 const AnalyzeQuizAnswersInputSchema = z.object({
   answers: z
@@ -30,6 +31,7 @@ const AnalyzeQuizAnswersOutputSchema = z.object({
       description: z.string().describe('A detailed description of the roadmap step.'),
     })).describe('A step-by-step roadmap to achieve the recommended career.'),
   }),
+  marketData: MarketDataOutputSchema.optional().describe('The market data for the recommended career.'),
 });
 export type AnalyzeQuizAnswersOutput = z.infer<typeof AnalyzeQuizAnswersOutputSchema>;
 
@@ -41,6 +43,7 @@ const prompt = ai.definePrompt({
   name: 'analyzeQuizAnswersPrompt',
   input: {schema: AnalyzeQuizAnswersInputSchema},
   output: {schema: AnalyzeQuizAnswersOutputSchema},
+  tools: [marketDataTool],
   prompt: `You are a career counselor AI. You will analyze the user's quiz answers and recommend a career.
 
   Answers: {{{answers}}}
@@ -48,6 +51,10 @@ const prompt = ai.definePrompt({
   Based on these answers, recommend a career, provide a title, a short description, and an image URL for the career.
   Also provide general guidance for pursuing this career, and a step-by-step roadmap with at least 3 steps.
   The image should be representative of the career and be visually appealing.
+
+  After recommending a career, use the getMarketData tool to fetch real-time market data for the recommended career title.
+  Include this data in your final response.
+
   Respond in a structured JSON format. For example:
 
   {
@@ -61,6 +68,11 @@ const prompt = ai.definePrompt({
         { "step": 2, "title": "Build a Portfolio", "description": "Create a portfolio of projects to showcase your skills to potential employers. Contribute to open-source projects to gain experience." },
         { "step": 3, "title": "Gain Experience", "description": "Apply for internships or entry-level positions. Network with other professionals in the field." }
       ]
+    },
+    "marketData": {
+      "salary": { "low": 75000, "high": 150000, "average": 110000 },
+      "demand": "High",
+      "trending": true
     }
   }`,
 });
