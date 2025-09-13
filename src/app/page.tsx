@@ -8,16 +8,18 @@ import Quiz from '@/components/quiz';
 import LoadingScreen from '@/components/loading-screen';
 import ResultsScreen from '@/components/results-screen';
 import { useToast } from '@/hooks/use-toast';
-import { ArrowRight, Compass } from 'lucide-react';
+import { Compass, Gamepad2 } from 'lucide-react';
 import { useProfileStore } from '@/stores/profile-store';
 import { useRouter, useSearchParams, usePathname } from 'next/navigation';
 import { Button } from '@/components/ui/button';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 
-type AppState = 'profile' | 'career-discovery' | 'quiz' | 'loading' | 'results';
+type AppState = 'profile' | 'career-discovery' | 'loading' | 'results';
 
 export default function Home() {
   const [appState, setAppState] = useState<AppState>('profile');
   const [result, setResult] = useState<AnalyzeQuizAnswersOutput | null>(null);
+  const [isQuizOpen, setIsQuizOpen] = useState(false);
   const { userData, setUserData } = useProfileStore();
   const { toast } = useToast();
   const router = useRouter();
@@ -27,7 +29,7 @@ export default function Home() {
   // Effect to handle browser back/forward navigation
   useEffect(() => {
     const page = searchParams.get('page');
-    const validStates: AppState[] = ['profile', 'career-discovery', 'quiz', 'results'];
+    const validStates: AppState[] = ['profile', 'career-discovery', 'results'];
     if (page && validStates.includes(page as AppState)) {
       setAppState(page as AppState);
     } else {
@@ -49,10 +51,11 @@ export default function Home() {
   };
 
   const handleStartQuiz = () => {
-    updateStateAndUrl('quiz');
+    setIsQuizOpen(true);
   };
 
   const handleFinishQuiz = async (answers: AnalyzeQuizAnswersInput['answers']) => {
+    setIsQuizOpen(false);
     updateStateAndUrl('loading');
     if (!userData) {
       toast({
@@ -78,13 +81,14 @@ export default function Home() {
         title: 'Uh oh! Something went wrong.',
         description: "We couldn't analyze your answers. Please try again.",
       });
-      updateStateAndUrl('quiz');
+      // Go back to career discovery instead of quiz
+      updateStateAndUrl('career-discovery');
     }
   };
 
   const handleRetakeQuiz = () => {
     setResult(null);
-    updateStateAndUrl('quiz');
+    updateStateAndUrl('career-discovery');
   };
   
   const handleSkipQuiz = () => {
@@ -96,8 +100,6 @@ export default function Home() {
     switch (appState) {
       case 'career-discovery':
         return <CareerDiscovery onStartQuiz={handleStartQuiz} onSkipQuiz={handleSkipQuiz} />;
-      case 'quiz':
-        return <Quiz onFinish={handleFinishQuiz} />;
       case 'loading':
         return <LoadingScreen />;
       case 'results':
@@ -117,8 +119,8 @@ export default function Home() {
         </div>
          {appState === 'career-discovery' && (
             <Button onClick={handleStartQuiz}>
-              Take the Personality Test
-              <ArrowRight className="ml-2 h-4 w-4" />
+              <Gamepad2 className="mr-2 h-4 w-4" />
+              Take Personality Test
             </Button>
         )}
       </header>
@@ -127,6 +129,22 @@ export default function Home() {
           {renderContent()}
         </div>
       </main>
+      <Dialog open={isQuizOpen} onOpenChange={setIsQuizOpen}>
+        <DialogContent className="max-w-xl">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2 text-2xl font-headline text-accent">
+              <Gamepad2 className="h-6 w-6" />
+              Fun Personality Test!
+            </DialogTitle>
+            <DialogDescription>
+              Just a few quick questions to find the best career fit for you.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="mt-4">
+            <Quiz onFinish={handleFinishQuiz} />
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

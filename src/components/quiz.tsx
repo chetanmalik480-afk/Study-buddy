@@ -37,38 +37,36 @@ export default function Quiz({ onFinish }: QuizProps) {
   };
 
   return (
-    <Card className="w-full shadow-lg animate-in fade-in-0 zoom-in-95 duration-500">
-      <CardHeader>
-        <Progress value={progressValue} className="mb-4 h-2" />
-        <CardDescription className="text-sm font-semibold text-accent">
-          Personality Test: Question {currentQuestionIndex + 1} of {quizQuestions.length}
+    <div className="w-full animate-in fade-in-0 zoom-in-95 duration-500">
+      <div className="mb-4">
+        <Progress value={progressValue} className="h-2" />
+        <CardDescription className="text-xs font-semibold text-accent mt-2 text-right">
+          Question {currentQuestionIndex + 1} of {quizQuestions.length}
         </CardDescription>
-        <CardTitle className="text-2xl">{currentQuestion.questionText}</CardTitle>
-      </CardHeader>
-      <CardContent>
-        <RadioGroup
-          value={selectedOption ?? ''}
-          onValueChange={setSelectedOption}
-          className="grid gap-4"
-        >
-          {currentQuestion.options.map((option: QuizOption) => (
-            <Label
-              key={option.value}
-              htmlFor={option.value}
-              className="flex items-center space-x-3 rounded-md border p-4 transition-colors hover:bg-secondary has-[[data-state=checked]]:bg-secondary has-[[data-state=checked]]:border-primary has-[[data-state=checked]]:ring-2 has-[[data-state=checked]]:ring-primary"
-            >
-              <RadioGroupItem value={option.value} id={option.value} />
-              <span className="font-normal text-foreground">{option.label}</span>
-            </Label>
-          ))}
-        </RadioGroup>
-      </CardContent>
-      <CardFooter>
-        <Button onClick={handleNext} disabled={selectedOption === null} className="ml-auto">
+      </div>
+      <h3 className="text-xl font-semibold mb-4">{currentQuestion.questionText}</h3>
+      <RadioGroup
+        value={selectedOption ?? ''}
+        onValueChange={setSelectedOption}
+        className="grid gap-3"
+      >
+        {currentQuestion.options.map((option: QuizOption) => (
+          <Label
+            key={option.value}
+            htmlFor={option.value}
+            className="flex items-center space-x-3 rounded-md border p-4 transition-colors hover:bg-secondary has-[[data-state=checked]]:bg-secondary has-[[data-state=checked]]:border-primary has-[[data-state=checked]]:ring-2 has-[[data-state=checked]]:ring-primary"
+          >
+            <RadioGroupItem value={option.value} id={option.value} />
+            <span className="font-normal text-foreground">{option.label}</span>
+          </Label>
+        ))}
+      </RadioGroup>
+      <div className="mt-6 flex justify-end">
+        <Button onClick={handleNext} disabled={selectedOption === null}>
           {isLastQuestion ? 'See My Career' : 'Next'}
           <ArrowRight />
         </Button>
-      </CardFooter>
-    </Card>
+      </div>
+    </div>
   );
 }
