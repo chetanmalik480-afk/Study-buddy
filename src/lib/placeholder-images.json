@@ -1,10 +1,11 @@
+
 {
   "placeholderImages": [
     {
       "id": "welcome-hero",
-      "description": "A person looking thoughtfully at a crossroads, symbolizing career choices.",
-      "imageUrl": "https://picsum.photos/seed/compass/1200/800",
-      "imageHint": "path choice"
+      "description": "A person looking at a starry sky through a telescope, symbolizing discovery and future possibilities.",
+      "imageUrl": "https://picsum.photos/seed/discovery/1200/800",
+      "imageHint": "starry sky"
     }
   ]
 }
