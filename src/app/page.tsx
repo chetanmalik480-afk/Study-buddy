@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { analyzeQuizAnswers, type AnalyzeQuizAnswersInput, type AnalyzeQuizAnswersOutput } from '@/ai/flows/analyze-quiz-answers';
 import ProfileSetup from '@/components/profile-setup';
 import CareerDiscovery from '@/components/career-discovery';
@@ -9,33 +9,57 @@ import LoadingScreen from '@/components/loading-screen';
 import ResultsScreen from '@/components/results-screen';
 import { useToast } from '@/hooks/use-toast';
 import { Compass } from 'lucide-react';
+import { useProfileStore } from '@/stores/profile-store';
+import { useRouter, useSearchParams, usePathname } from 'next/navigation';
 
 type AppState = 'profile' | 'career-discovery' | 'quiz' | 'loading' | 'results';
 
 export default function Home() {
   const [appState, setAppState] = useState<AppState>('profile');
   const [result, setResult] = useState<AnalyzeQuizAnswersOutput | null>(null);
-  const [userData, setUserData] = useState<AnalyzeQuizAnswersInput['userProfile'] | null>(null);
+  const { userData, setUserData } = useProfileStore();
   const { toast } = useToast();
+  const router = useRouter();
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+
+  // Effect to handle browser back/forward navigation
+  useEffect(() => {
+    const page = searchParams.get('page');
+    const validStates: AppState[] = ['profile', 'career-discovery', 'quiz', 'results'];
+    if (page && validStates.includes(page as AppState)) {
+      setAppState(page as AppState);
+    } else {
+      // If no page param, default to profile and update URL
+      router.replace(`${pathname}?page=profile`, { scroll: false });
+      setAppState('profile');
+    }
+  }, [searchParams, pathname, router]);
+  
+  const updateStateAndUrl = (newState: AppState) => {
+    setAppState(newState);
+    router.push(`${pathname}?page=${newState}`, { scroll: false });
+  };
+
 
   const handleProfileFinish = (data: AnalyzeQuizAnswersInput['userProfile']) => {
     setUserData(data);
-    setAppState('career-discovery');
+    updateStateAndUrl('career-discovery');
   };
 
   const handleStartQuiz = () => {
-    setAppState('quiz');
+    updateStateAndUrl('quiz');
   };
 
   const handleFinishQuiz = async (answers: AnalyzeQuizAnswersInput['answers']) => {
-    setAppState('loading');
+    updateStateAndUrl('loading');
     if (!userData) {
       toast({
         variant: 'destructive',
         title: 'Uh oh! Something went wrong.',
         description: "We couldn't find your profile data. Please start over.",
       });
-      setAppState('profile');
+      updateStateAndUrl('profile');
       return;
     }
     
@@ -45,7 +69,7 @@ export default function Home() {
         userProfile: userData,
       });
       setResult(recommendation);
-      setAppState('results');
+      updateStateAndUrl('results');
     } catch (error) {
       console.error('Error analyzing quiz answers:', error);
       toast({
@@ -53,13 +77,13 @@ export default function Home() {
         title: 'Uh oh! Something went wrong.',
         description: "We couldn't analyze your answers. Please try again.",
       });
-      setAppState('quiz');
+      updateStateAndUrl('quiz');
     }
   };
 
   const handleRetakeQuiz = () => {
     setResult(null);
-    setAppState('quiz');
+    updateStateAndUrl('quiz');
   };
   
   const handleSkipQuiz = () => {
@@ -70,7 +94,7 @@ export default function Home() {
   const renderContent = () => {
     switch (appState) {
       case 'career-discovery':
-        return <CareerDiscovery onStartQuiz={handleStartQuiz} onSkipQuiz={handleSkipQuiz} userName={userData?.name} userInterest={userData?.interest} />;
+        return <CareerDiscovery onStartQuiz={handleStartQuiz} onSkipQuiz={handleSkipQuiz} />;
       case 'quiz':
         return <Quiz onFinish={handleFinishQuiz} />;
       case 'loading':

@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useForm, Controller } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -12,6 +12,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Upload } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
+import { useProfileStore } from '@/stores/profile-store';
+
 
 const profileSchema = z.object({
   name: z.string().min(2, { message: 'Name must be at least 2 characters.' }),
@@ -32,6 +34,7 @@ export default function ProfileSetup({ onFinish }: ProfileSetupProps) {
   const [photoPreview, setPhotoPreview] = useState<string | null>(null);
   const [resumeFileName, setResumeFileName] = useState<string | null>(null);
   const { toast } = useToast();
+  const { userData } = useProfileStore();
 
   const {
     handleSubmit,
@@ -39,17 +42,30 @@ export default function ProfileSetup({ onFinish }: ProfileSetupProps) {
     formState: { errors, isSubmitting },
     register,
     setValue,
+    reset,
   } = useForm<ProfileFormValues>({
     resolver: zodResolver(profileSchema),
+    defaultValues: userData || {},
   });
+
+  useEffect(() => {
+    if (userData) {
+      reset(userData);
+      if (userData.photo) {
+        setPhotoPreview(userData.photo);
+      }
+    }
+  }, [userData, reset]);
+
 
   const handlePhotoChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (file) {
       const reader = new FileReader();
       reader.onloadend = () => {
-        setPhotoPreview(reader.result as string);
-        setValue('photo', reader.result as string);
+        const result = reader.result as string;
+        setPhotoPreview(result);
+        setValue('photo', result);
       };
       reader.readAsDataURL(file);
     }

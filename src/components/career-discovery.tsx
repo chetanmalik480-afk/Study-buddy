@@ -1,25 +1,25 @@
+import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { ArrowRight, CheckCircle2 } from 'lucide-react';
 import { careerData } from '@/lib/career-data';
 import { Badge } from './ui/badge';
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
+import { useProfileStore } from '@/stores/profile-store';
 
 type CareerDiscoveryProps = {
     onStartQuiz: () => void;
     onSkipQuiz: () => void;
-    userName?: string;
-    userInterest?: string;
 };
 
-export default function CareerDiscovery({ onStartQuiz, onSkipQuiz, userName, userInterest }: CareerDiscoveryProps) {
-    const interestInfo = careerData.find(c => c.id === userInterest);
+export default function CareerDiscovery({ onStartQuiz, onSkipQuiz }: CareerDiscoveryProps) {
+    const { userData } = useProfileStore();
+    const interestInfo = careerData.find(c => c.id === userData?.interest);
 
     return (
         <Card className="w-full shadow-lg animate-in fade-in-0 zoom-in-95 duration-500">
             <CardHeader>
                 <CardTitle className="text-3xl font-headline text-accent">
-                    Hey, {userName || 'Explorer'}! Ready to explore the world of {interestInfo?.title || 'your interest'}?
+                    Hey, {userData?.name || 'Explorer'}! Ready to explore the world of {interestInfo?.title || 'your interest'}?
                 </CardTitle>
                 <CardDescription>
                     Based on your interest in {interestInfo?.title || 'your chosen field'}, here are some things to get excited about.
@@ -32,19 +32,13 @@ export default function CareerDiscovery({ onStartQuiz, onSkipQuiz, userName, use
                             <h3 className="font-semibold text-lg mb-2">Potential Career Paths (Click to learn more)</h3>
                             <div className="flex flex-wrap gap-2">
                                 {interestInfo.exampleCareers.map(career => (
-                                    <Dialog key={career.title}>
-                                        <DialogTrigger asChild>
-                                            <Badge variant="secondary" className="cursor-pointer hover:bg-primary/20">{career.title}</Badge>
-                                        </DialogTrigger>
-                                        <DialogContent>
-                                            <DialogHeader>
-                                                <DialogTitle className="font-headline text-2xl text-accent">{career.title}</DialogTitle>
-                                                <DialogDescription className="pt-2">
-                                                    {career.description}
-                                                </DialogDescription>
-                                            </DialogHeader>
-                                        </DialogContent>
-                                    </Dialog>
+                                     <Button asChild variant="secondary" className="cursor-pointer hover:bg-primary/20 h-auto">
+                                        <Link href={`/career/${encodeURIComponent(career.title.toLowerCase().replace(/ /g, '-'))}?title=${encodeURIComponent(career.title)}`} prefetch={false}>
+                                            <Badge variant="secondary" className="text-sm whitespace-normal text-left">
+                                                {career.title}
+                                            </Badge>
+                                        </Link>
+                                    </Button>
                                 ))}
                             </div>
                         </div>
