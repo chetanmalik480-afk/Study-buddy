@@ -1,5 +1,6 @@
 
 import Link from 'next/link';
+import Image from 'next/image';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { CheckCircle2, TrendingUp, Star } from 'lucide-react';
@@ -60,14 +61,25 @@ export default function CareerDiscovery({ onStartQuiz, onSkipQuiz }: CareerDisco
                     <div className="space-y-4">
                         <div>
                             <h3 className="font-semibold text-lg mb-2">Potential Career Paths</h3>
-                            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                                 {interestInfo.exampleCareers.map(career => (
-                                     <Link key={career.title} href={`/career/${encodeURIComponent(career.title.toLowerCase().replace(/ /g, '-'))}?title=${encodeURIComponent(career.title)}`} prefetch={false} className="no-underline">
-                                        <div className="rounded-lg border bg-card text-card-foreground p-4 h-full hover:bg-secondary transition-colors cursor-pointer flex flex-col justify-between">
-                                            <div className="font-semibold text-base mb-2 text-foreground">{career.title}</div>
-                                            <div className="flex gap-2">
-                                                <FitBadge fit={career.fit} />
-                                                <DemandBadge demand={career.demand} />
+                                     <Link key={career.title} href={`/career/${encodeURIComponent(career.title.toLowerCase().replace(/ /g, '-'))}?title=${encodeURIComponent(career.title)}`} prefetch={false} className="no-underline group">
+                                        <div className="rounded-lg border bg-card text-card-foreground h-full hover:bg-secondary transition-colors cursor-pointer flex flex-col">
+                                            <div className="relative aspect-video w-full overflow-hidden rounded-t-lg">
+                                                <Image 
+                                                    src={career.imageUrl} 
+                                                    alt={`Image for ${career.title}`} 
+                                                    fill
+                                                    className="object-cover transition-transform group-hover:scale-105"
+                                                    data-ai-hint={career.imageHint}
+                                                />
+                                            </div>
+                                            <div className="p-4 flex flex-col flex-1">
+                                                <div className="font-semibold text-base mb-2 text-foreground flex-1">{career.title}</div>
+                                                <div className="flex gap-2 mt-auto">
+                                                    <FitBadge fit={career.fit} />
+                                                    <DemandBadge demand={career.demand} />
+                                                </div>
                                             </div>
                                         </div>
                                     </Link>
@@ -77,7 +89,7 @@ export default function CareerDiscovery({ onStartQuiz, onSkipQuiz }: CareerDisco
                         <div>
                             <h3 className="font-semibold text-lg mb-2">Benefits of this Field</h3>
                             <ul className="space-y-2">
-                                {interestInfo.benefits.slice(0, 2).map((benefit, index) => (
+                                {interestInfo.benefits.slice(0, 3).map((benefit, index) => (
                                     <li key={index} className="flex items-start">
                                         <CheckCircle2 className="h-5 w-5 text-green-500 mr-2 mt-0.5 flex-shrink-0" />
                                         <span>{benefit}</span>
