@@ -30,15 +30,16 @@ export default function CareerDiscovery({ onStartQuiz, onSkipQuiz, userName, use
                         <div>
                             <h3 className="font-semibold text-lg mb-2">Potential Career Paths</h3>
                             <div className="flex flex-wrap gap-2">
-                                {interestInfo.exampleCareers.map(career => (
+                                {interestInfo.exampleCareers.slice(0, 2).map(career => (
                                     <Badge key={career} variant="secondary">{career}</Badge>
                                 ))}
+                                <Badge variant="outline">and more...</Badge>
                             </div>
                         </div>
                         <div>
                             <h3 className="font-semibold text-lg mb-2">Benefits of this Field</h3>
                             <ul className="space-y-2">
-                                {interestInfo.benefits.map((benefit, index) => (
+                                {interestInfo.benefits.slice(0, 2).map((benefit, index) => (
                                     <li key={index} className="flex items-start">
                                         <CheckCircle2 className="h-5 w-5 text-green-500 mr-2 mt-0.5 flex-shrink-0" />
                                         <span>{benefit}</span>
