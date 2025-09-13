@@ -57,7 +57,6 @@ export default function CareerDiscovery({ onStartQuiz, onSkipQuiz }: CareerDisco
                 </CardDescription>
             </CardHeader>
             <CardContent className="space-y-6">
-                {userData && <div className="mb-6"><DailyTask careerTitle={interestInfo?.title || 'your chosen field'} /></div>}
                 
                 {interestInfo && (
                     <div className="space-y-4">

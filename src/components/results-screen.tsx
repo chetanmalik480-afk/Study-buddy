@@ -14,6 +14,7 @@ import { Avatar, AvatarFallback } from './ui/avatar';
 import { useProgressStore } from '@/stores/progress-store';
 import { useToast } from '@/hooks/use-toast';
 import { Alert, AlertDescription, AlertTitle } from './ui/alert';
+import DailyTask from './daily-task';
 
 type ResultsScreenProps = {
   result: AnalyzeQuizAnswersOutput;
@@ -132,6 +133,8 @@ export default function ResultsScreen({ result, onRetake }: ResultsScreenProps) 
       </CardHeader>
       <CardContent className="space-y-8">
         <p className="text-lg">{description}</p>
+        
+        <DailyTask careerTitle={title} />
 
         {marketData && (
           <div>
