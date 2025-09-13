@@ -1,5 +1,5 @@
+
 import { useMemo } from 'react';
-import Image from 'next/image';
 import type { AnalyzeQuizAnswersOutput } from '@/ai/flows/analyze-quiz-answers';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
@@ -87,7 +87,7 @@ const RoadmapCategory = ({ title, icon, items, careerTitle }: { title: string; i
 
 export default function ResultsScreen({ result, onRetake }: ResultsScreenProps) {
   const { careerRecommendation, marketData } = result;
-  const { title, description, imageUrl, guidance, roadmap, mentors, skillGapAnalysis } = careerRecommendation;
+  const { title, description, guidance, roadmap, mentors, skillGapAnalysis } = careerRecommendation;
 
   const { completedSteps } = useProgressStore();
 
@@ -118,15 +118,6 @@ export default function ResultsScreen({ result, onRetake }: ResultsScreenProps) 
 
   return (
     <Card className="overflow-hidden border-2 shadow-lg animate-in fade-in-0 zoom-in-95 duration-500">
-      <div className="aspect-video w-full overflow-hidden bg-secondary">
-        <Image
-          src={imageUrl}
-          alt={`Image for ${title}`}
-          width={1200}
-          height={800}
-          className="object-cover transition-transform duration-300 hover:scale-105"
-        />
-      </div>
       <CardHeader>
         <CardDescription className="font-semibold text-accent">Your Recommended Career Path</CardDescription>
         <CardTitle className="font-headline text-4xl md:text-5xl text-primary">{title}</CardTitle>
@@ -235,9 +226,6 @@ export default function ResultsScreen({ result, onRetake }: ResultsScreenProps) 
               {mentors.map((mentor, index) => (
                 <Card key={index} className="flex flex-col items-center text-center p-4">
                     <Avatar className="w-24 h-24 mb-4 border-4 border-primary">
-                        <div className="relative w-full h-full rounded-full overflow-hidden">
-                          <Image src={mentor.imageUrl} alt={mentor.name} fill style={{objectFit: 'cover'}} />
-                        </div>
                         <AvatarFallback>{mentor.name.charAt(0)}</AvatarFallback>
                     </Avatar>
                     <CardTitle className="text-xl">{mentor.name}</CardTitle>

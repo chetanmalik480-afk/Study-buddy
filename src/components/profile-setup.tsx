@@ -10,7 +10,6 @@ import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle }
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Upload, ArrowRight, Github, Linkedin } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { useProfileStore } from '@/stores/profile-store';
@@ -34,7 +33,6 @@ type ProfileSetupProps = {
 };
 
 export default function ProfileSetup({ onFinish }: ProfileSetupProps) {
-  const [photoPreview, setPhotoPreview] = useState<string | null>(null);
   const [resumeFileName, setResumeFileName] = useState<string | null>(null);
   const { toast } = useToast();
   const { userData } = useProfileStore();
@@ -63,25 +61,8 @@ export default function ProfileSetup({ onFinish }: ProfileSetupProps) {
   useEffect(() => {
     if (userData) {
       reset(userData);
-      if (userData.photo) {
-        setPhotoPreview(userData.photo);
-      }
     }
   }, [userData, reset]);
-
-
-  const handlePhotoChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (file) {
-      const reader = new FileReader();
-      reader.onloadend = () => {
-        const result = reader.result as string;
-        setPhotoPreview(result);
-        setValue('photo', result);
-      };
-      reader.readAsDataURL(file);
-    }
-  };
   
   const handleResumeChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -126,20 +107,6 @@ export default function ProfileSetup({ onFinish }: ProfileSetupProps) {
       </CardHeader>
       <form onSubmit={handleSubmit(onFinish)}>
         <CardContent className="space-y-6">
-          <div className="flex flex-col items-center space-y-4">
-            <Avatar className="h-24 w-24 border-4 border-primary">
-              <AvatarImage src={photoPreview || undefined} alt="Profile Photo" />
-              <AvatarFallback>PIC</AvatarFallback>
-            </Avatar>
-            <Button asChild variant="outline">
-              <Label htmlFor="photo-upload">
-                <Upload className="mr-2 h-4 w-4" />
-                Upload Photo
-                <input id="photo-upload" type="file" className="sr-only" accept="image/*" onChange={handlePhotoChange} />
-              </Label>
-            </Button>
-          </div>
-
           <div className="space-y-2">
             <Label htmlFor="name">Name</Label>
             <Input id="name" {...register('name')} />
