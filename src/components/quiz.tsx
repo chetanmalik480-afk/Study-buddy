@@ -9,6 +9,7 @@ import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Label } from '@/components/ui/label';
 import { Progress } from '@/components/ui/progress';
 import { ArrowRight, ArrowLeft } from 'lucide-react';
+import { useLanguageStore } from '@/stores/language-store';
 
 type QuizProps = {
   interest: string;
@@ -17,6 +18,7 @@ type QuizProps = {
 };
 
 export default function Quiz({ interest, onFinish, onBack }: QuizProps) {
+  const { text } = useLanguageStore();
   const questions = quizQuestions[interest] || quizQuestions.general;
   const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
   const [answers, setAnswers] = useState<Record<string, string>>({});
@@ -45,7 +47,7 @@ export default function Quiz({ interest, onFinish, onBack }: QuizProps) {
       <div className="mb-4">
         <Progress value={progressValue} className="h-2" />
         <CardDescription className="text-xs font-semibold text-accent mt-2 text-right">
-          Question {currentQuestionIndex + 1} of {questions.length}
+          {text.question} {currentQuestionIndex + 1} of {questions.length}
         </CardDescription>
       </div>
       <h3 className="text-xl font-semibold mb-4">{currentQuestion.questionText}</h3>
@@ -68,10 +70,10 @@ export default function Quiz({ interest, onFinish, onBack }: QuizProps) {
       <div className="mt-6 flex justify-between">
         <Button onClick={onBack} variant="outline">
           <ArrowLeft />
-          Back
+          {text.back}
         </Button>
         <Button onClick={handleNext} disabled={selectedOption === null}>
-          {isLastQuestion ? 'See My Career' : 'Next'}
+          {isLastQuestion ? text.seeMyCareer : text.next}
           <ArrowRight />
         </Button>
       </div>

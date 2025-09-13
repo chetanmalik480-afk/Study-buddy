@@ -14,6 +14,7 @@ import { Avatar, AvatarFallback } from './ui/avatar';
 import { useProgressStore } from '@/stores/progress-store';
 import { useToast } from '@/hooks/use-toast';
 import { Alert, AlertDescription, AlertTitle } from './ui/alert';
+import { useLanguageStore } from '@/stores/language-store';
 
 type ResultsScreenProps = {
   result: AnalyzeQuizAnswersOutput;
@@ -37,6 +38,7 @@ const formatCurrency = (value: number) => {
 const RoadmapCategory = ({ title, icon, items, careerTitle }: { title: string; icon: React.ReactNode; items: RoadmapItem[]; careerTitle: string; }) => {
     const { completedSteps, toggleStep } = useProgressStore();
     const { toast } = useToast();
+    const { text } = useLanguageStore();
 
     if (!items || items.length === 0) return null;
 
@@ -46,8 +48,8 @@ const RoadmapCategory = ({ title, icon, items, careerTitle }: { title: string; i
         // Give toast notification only when completing, not un-completing
         if (!isCompleted) {
             toast({
-                title: "Progress Unlocked!",
-                description: `Great job on finishing: "${itemTitle}"`,
+                title: text.progressUnlocked,
+                description: `${text.progressUnlockedDescription} "${itemTitle}"`,
             });
         }
     };
@@ -87,6 +89,7 @@ const RoadmapCategory = ({ title, icon, items, careerTitle }: { title: string; i
 export default function ResultsScreen({ result, onRetake }: ResultsScreenProps) {
   const { careerRecommendation, marketData } = result;
   const { title, description, guidance, roadmap, mentors, skillGapAnalysis } = careerRecommendation;
+  const { text } = useLanguageStore();
 
   const { completedSteps } = useProgressStore();
 
@@ -118,7 +121,7 @@ export default function ResultsScreen({ result, onRetake }: ResultsScreenProps) 
   return (
     <Card className="overflow-hidden border-2 shadow-lg animate-in fade-in-0 zoom-in-95 duration-500">
       <CardHeader>
-        <CardDescription className="font-semibold text-accent">Your Recommended Career Path</CardDescription>
+        <CardDescription className="font-semibold text-accent">{text.recommendedCareerPath}</CardDescription>
         <CardTitle className="font-headline text-4xl md:text-5xl text-primary">{title}</CardTitle>
       </CardHeader>
       <CardContent className="space-y-8">
@@ -126,13 +129,13 @@ export default function ResultsScreen({ result, onRetake }: ResultsScreenProps) 
         
         {marketData && (
           <div>
-            <h3 className="text-2xl font-headline text-accent mb-2">Market Dashboard</h3>
+            <h3 className="text-2xl font-headline text-accent mb-2">{text.marketDashboard}</h3>
             <p className="text-muted-foreground mb-4">{marketData.marketAnalysis}</p>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-center">
               <Card>
                 <CardHeader className="items-center">
                   <DollarSign className="h-8 w-8 text-primary" />
-                  <CardTitle>Avg. Salary</CardTitle>
+                  <CardTitle>{text.avgSalary}</CardTitle>
                 </CardHeader>
                 <CardContent>
                   <p className="text-3xl font-bold">{formatCurrency(marketData.salary.average)}</p>
@@ -144,7 +147,7 @@ export default function ResultsScreen({ result, onRetake }: ResultsScreenProps) 
               <Card>
                 <CardHeader className="items-center">
                   <BarChart className="h-8 w-8 text-primary" />
-                  <CardTitle>Job Demand</CardTitle>
+                  <CardTitle>{text.jobDemand}</CardTitle>
                 </CardHeader>
                 <CardContent>
                    <Badge className={cn(
@@ -160,14 +163,14 @@ export default function ResultsScreen({ result, onRetake }: ResultsScreenProps) 
               <Card>
                 <CardHeader className="items-center">
                   <TrendingUp className="h-8 w-8 text-primary" />
-                  <CardTitle>Trend</CardTitle>
+                  <CardTitle>{text.trend}</CardTitle>
                 </CardHeader>
                 <CardContent>
                   <Badge className={cn(
                     marketData.trending ? 'bg-green-500 text-white' : 'bg-secondary',
                     'text-lg'
                   )}>
-                    {marketData.trending ? 'Trending Up' : 'Stable'}
+                    {marketData.trending ? text.trendingUp : text.stable}
                   </Badge>
                 </CardContent>
               </Card>
@@ -176,13 +179,13 @@ export default function ResultsScreen({ result, onRetake }: ResultsScreenProps) 
         )}
 
         <div>
-          <h3 className="text-2xl font-headline text-accent mb-2">Your Career Roadmap</h3>
+          <h3 className="text-2xl font-headline text-accent mb-2">{text.yourCareerRoadmap}</h3>
           <p className="text-muted-foreground mb-4">{guidance}</p>
           
           {skillGapAnalysis && (
             <Alert className="mb-4 bg-blue-50 border-blue-200">
                 <Info className="h-4 w-4 text-blue-600" />
-                <AlertTitle className="text-blue-800 font-semibold">Skill Gap Analysis</AlertTitle>
+                <AlertTitle className="text-blue-800 font-semibold">{text.skillGapAnalysis}</AlertTitle>
                 <AlertDescription className="text-blue-700">
                     {skillGapAnalysis}
                 </AlertDescription>
@@ -190,7 +193,7 @@ export default function ResultsScreen({ result, onRetake }: ResultsScreenProps) 
           )}
 
           <div className="space-y-2 mb-4">
-            <Label>Overall Progress: {completedStepsCount} of {totalSteps} items completed</Label>
+            <Label>{text.overallProgress.replace('{completed}', completedStepsCount.toString()).replace('{total}', totalSteps.toString())}</Label>
             <Progress value={progressPercentage} />
           </div>
 
@@ -202,11 +205,11 @@ export default function ResultsScreen({ result, onRetake }: ResultsScreenProps) 
                 </AccordionTrigger>
                 <AccordionContent>
                   <p className="text-muted-foreground mb-4">{phase.description}</p>
-                  <RoadmapCategory title="Skills to Learn" icon={<CheckCircle2 className="text-blue-500" />} items={phase.skills} careerTitle={title} />
-                  <RoadmapCategory title="Courses & Learning" icon={<BookOpen className="text-green-500" />} items={phase.courses} careerTitle={title} />
-                  <RoadmapCategory title="Projects to Build" icon={<Target className="text-purple-500" />} items={phase.projects} careerTitle={title} />
-                  <RoadmapCategory title="Internships & Experience" icon={<Briefcase className="text-orange-500" />} items={phase.internships} careerTitle={title} />
-                  <RoadmapCategory title="Certificates" icon={<Award className="text-yellow-500" />} items={phase.certificates} careerTitle={title} />
+                  <RoadmapCategory title={text.skillsToLearn} icon={<CheckCircle2 className="text-blue-500" />} items={phase.skills} careerTitle={title} />
+                  <RoadmapCategory title={text.coursesAndLearning} icon={<BookOpen className="text-green-500" />} items={phase.courses} careerTitle={title} />
+                  <RoadmapCategory title={text.projectsToBuild} icon={<Target className="text-purple-500" />} items={phase.projects} careerTitle={title} />
+                  <RoadmapCategory title={text.internshipsAndExperience} icon={<Briefcase className="text-orange-500" />} items={phase.internships} careerTitle={title} />
+                  <RoadmapCategory title={text.certificates} icon={<Award className="text-yellow-500" />} items={phase.certificates} careerTitle={title} />
                 </AccordionContent>
               </AccordionItem>
             ))}
@@ -217,7 +220,7 @@ export default function ResultsScreen({ result, onRetake }: ResultsScreenProps) 
           <div>
             <h3 className="text-2xl font-headline text-accent mb-4 flex items-center gap-2">
               <Users />
-              Find a Mentor
+              {text.findAMentor}
             </h3>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
               {mentors.map((mentor, index) => (
@@ -240,7 +243,7 @@ export default function ResultsScreen({ result, onRetake }: ResultsScreenProps) 
       <CardFooter>
         <Button onClick={onRetake} variant="outline">
           <RefreshCw className="mr-2 h-4 w-4" />
-          Start Over
+          {text.startOver}
         </Button>
       </CardFooter>
     </Card>

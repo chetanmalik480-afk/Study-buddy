@@ -13,6 +13,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Upload, ArrowRight, Github, Linkedin } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { useProfileStore } from '@/stores/profile-store';
+import { useLanguageStore } from '@/stores/language-store';
 
 
 const profileSchema = z.object({
@@ -36,6 +37,7 @@ export default function ProfileSetup({ onFinish }: ProfileSetupProps) {
   const [resumeFileName, setResumeFileName] = useState<string | null>(null);
   const { toast } = useToast();
   const { userData } = useProfileStore();
+  const { text } = useLanguageStore();
 
   const {
     handleSubmit,
@@ -71,8 +73,8 @@ export default function ProfileSetup({ onFinish }: ProfileSetupProps) {
       if (file.size > 5 * 1024 * 1024) {
         toast({
           variant: 'destructive',
-          title: 'File too large',
-          description: 'Please upload a file smaller than 5MB.',
+          title: text.fileTooLarge,
+          description: text.fileTooLargeDescription,
         });
         e.target.value = ''; // Clear the input
         return;
@@ -90,8 +92,8 @@ export default function ProfileSetup({ onFinish }: ProfileSetupProps) {
       reader.onerror = () => {
         toast({
           variant: 'destructive',
-          title: 'Error reading file',
-          description: 'There was an issue processing your file.',
+          title: text.errorReadingFile,
+          description: text.errorReadingFileDescription,
         });
       };
       reader.readAsText(file); // Reading as text for simplicity
@@ -102,41 +104,41 @@ export default function ProfileSetup({ onFinish }: ProfileSetupProps) {
   return (
     <Card className="w-full shadow-lg animate-in fade-in-0 zoom-in-95 duration-500">
       <CardHeader>
-        <CardTitle className="text-3xl font-headline text-accent">Complete Your Profile</CardTitle>
-        <CardDescription>Tell us a bit about yourself to get better recommendations.</CardDescription>
+        <CardTitle className="text-3xl font-headline text-accent">{text.completeYourProfile}</CardTitle>
+        <CardDescription>{text.completeYourProfileDescription}</CardDescription>
       </CardHeader>
       <form onSubmit={handleSubmit(onFinish)}>
         <CardContent className="space-y-6">
           <div className="space-y-2">
-            <Label htmlFor="name">Name</Label>
+            <Label htmlFor="name">{text.name}</Label>
             <Input id="name" {...register('name')} />
             {errors.name && <p className="text-sm text-destructive">{errors.name.message}</p>}
           </div>
 
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-2">
-                <Label htmlFor="age">Age</Label>
+                <Label htmlFor="age">{text.age}</Label>
                 <Input id="age" type="number" {...register('age')} />
                 {errors.age && <p className="text-sm text-destructive">{errors.age.message}</p>}
             </div>
              <div className="space-y-2">
-                <Label htmlFor="interest">Primary Interest</Label>
+                <Label htmlFor="interest">{text.primaryInterest}</Label>
                 <Controller
                   name="interest"
                   control={control}
                   render={({ field }) => (
                     <Select onValueChange={field.onChange} defaultValue={field.value}>
                       <SelectTrigger>
-                        <SelectValue placeholder="Select an interest" />
+                        <SelectValue placeholder={text.selectInterest} />
                       </SelectTrigger>
                       <SelectContent>
-                        <SelectItem value="tech">Tech</SelectItem>
-                        <SelectItem value="business">Business</SelectItem>
-                        <SelectItem value="medicine">Medicine</SelectItem>
-                        <SelectItem value="arts">Arts</SelectItem>
-                        <SelectItem value="agriculture">Agriculture</SelectItem>
-                        <SelectItem value="marketing">Marketing</SelectItem>
-                        <SelectItem value="management">Management</SelectItem>
+                        <SelectItem value="tech">{text.interestTech}</SelectItem>
+                        <SelectItem value="business">{text.interestBusiness}</SelectItem>
+                        <SelectItem value="medicine">{text.interestMedicine}</SelectItem>
+                        <SelectItem value="arts">{text.interestArts}</SelectItem>
+                        <SelectItem value="agriculture">{text.interestAgriculture}</SelectItem>
+                        <SelectItem value="marketing">{text.interestMarketing}</SelectItem>
+                        <SelectItem value="management">{text.interestManagement}</SelectItem>
                       </SelectContent>
                     </Select>
                   )}
@@ -146,8 +148,8 @@ export default function ProfileSetup({ onFinish }: ProfileSetupProps) {
           </div>
           
            <div className="space-y-2">
-            <Label htmlFor="education">Education</Label>
-            <Input id="education" placeholder="e.g., High School, B.S. in Computer Science" {...register('education')} />
+            <Label htmlFor="education">{text.education}</Label>
+            <Input id="education" placeholder={text.educationPlaceholder} {...register('education')} />
             {errors.education && <p className="text-sm text-destructive">{errors.education.message}</p>}
           </div>
 
@@ -155,7 +157,7 @@ export default function ProfileSetup({ onFinish }: ProfileSetupProps) {
               <div className="space-y-2">
                 <Label htmlFor="linkedinUrl" className="flex items-center gap-2">
                   <Linkedin className="h-4 w-4" />
-                  LinkedIn URL (Optional)
+                  {text.linkedinUrl}
                 </Label>
                 <Input id="linkedinUrl" placeholder="https://linkedin.com/in/yourname" {...register('linkedinUrl')} />
                 {errors.linkedinUrl && <p className="text-sm text-destructive">{errors.linkedinUrl.message}</p>}
@@ -163,7 +165,7 @@ export default function ProfileSetup({ onFinish }: ProfileSetupProps) {
               <div className="space-y-2">
                  <Label htmlFor="githubUrl" className="flex items-center gap-2">
                   <Github className="h-4 w-4" />
-                  GitHub URL (Optional)
+                  {text.githubUrl}
                 </Label>
                 <Input id="githubUrl" placeholder="https://github.com/yourusername" {...register('githubUrl')} />
                 {errors.githubUrl && <p className="text-sm text-destructive">{errors.githubUrl.message}</p>}
@@ -171,12 +173,12 @@ export default function ProfileSetup({ onFinish }: ProfileSetupProps) {
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="resume-upload">Upload Resume/Marksheet (Optional)</Label>
+            <Label htmlFor="resume-upload">{text.uploadResume}</Label>
             <Button asChild variant="outline" className="w-full">
               <Label htmlFor="resume-upload" className="flex-1 cursor-pointer">
                 <div className="flex items-center justify-center">
                     <Upload className="mr-2 h-4 w-4" />
-                    {resumeFileName ? <span>{resumeFileName}</span> : <span>Choose File</span>}
+                    {resumeFileName ? <span>{resumeFileName}</span> : <span>{text.chooseFile}</span>}
                 </div>
                 <input id="resume-upload" type="file" className="sr-only" accept=".pdf,.doc,.docx,.txt" onChange={handleResumeChange}/>
               </Label>
@@ -185,7 +187,7 @@ export default function ProfileSetup({ onFinish }: ProfileSetupProps) {
         </CardContent>
         <CardFooter>
           <Button type="submit" disabled={isSubmitting} className="ml-auto">
-            {isSubmitting ? 'Saving...' : "Let's Go"}
+            {isSubmitting ? text.saving : text.letsGo}
             <ArrowRight className="ml-2 h-4 w-4" />
           </Button>
         </CardFooter>

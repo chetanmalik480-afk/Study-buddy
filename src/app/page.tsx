@@ -31,6 +31,9 @@ import {
 import ChatDialog from '@/components/chat-dialog';
 import { ThemeToggle } from '@/components/theme-toggle';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
+import { useLanguageStore, type LanguageCode } from '@/stores/language-store';
+import { defaultTextContent, availableLanguages } from '@/lib/text-content';
+import { translateContent } from '@/ai/flows/translate-content';
 
 
 type AppState = 'welcome' | 'profile' | 'career-discovery' | 'loading' | 'results';
@@ -45,6 +48,8 @@ export default function Home() {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
+  const { text, language, setLanguage, setTranslations, isTranslating } = useLanguageStore();
+
 
   // Effect to handle browser back/forward navigation and initial state
   useEffect(() => {
@@ -145,11 +150,43 @@ export default function Home() {
     updateStateAndUrl('profile');
   };
   
-  const handleSetLanguage = (lang: string) => {
-    toast({
-        title: `Language Changed to ${lang}`,
-        description: "The app content would now be in your selected language."
-    })
+  const handleSetLanguage = async (langCode: LanguageCode) => {
+    if (langCode === language) return;
+
+    const originalLangName = availableLanguages[language];
+    const newLangName = availableLanguages[langCode];
+
+    const translationToast = toast({
+        title: `${text.translating} to ${newLangName}...`,
+        description: `Changing language from ${originalLangName} to ${newLangName}.`
+    });
+
+    try {
+        if (langCode === 'en') {
+            setTranslations(defaultTextContent);
+        } else {
+            const translatedContent = await translateContent({
+                content: defaultTextContent,
+                targetLanguage: langCode,
+            });
+            setTranslations(translatedContent);
+        }
+        setLanguage(langCode);
+        translationToast.update({
+            id: translationToast.id,
+            title: `${text.translated} to ${newLangName}!`,
+            description: `Language changed successfully.`,
+        });
+
+    } catch(e) {
+        console.error("Failed to translate content", e);
+        translationToast.update({
+            id: translationToast.id,
+            variant: 'destructive',
+            title: `Failed to translate to ${newLangName}`,
+            description: "Could not translate the content. Please try again.",
+        });
+    }
   }
 
   const renderContent = () => {
@@ -184,58 +221,33 @@ export default function Home() {
                   </Button>
                 </TooltipTrigger>
                 <TooltipContent>
-                  <p>Edit Profile</p>
+                  <p>{text.editProfile}</p>
                 </TooltipContent>
               </Tooltip>
             ) : <Compass className="h-6 w-6" />}
-            <h1 className="font-headline text-2xl font-semibold">Study Buddy</h1>
+            <h1 className="font-headline text-2xl font-semibold">{text.appName}</h1>
           </div>
           <div className="flex items-center gap-2">
             <DropdownMenu>
               <Tooltip>
                 <TooltipTrigger asChild>
                   <DropdownMenuTrigger asChild>
-                    <Button variant="ghost" size="icon">
+                    <Button variant="ghost" size="icon" disabled={isTranslating}>
                       <Languages className="h-5 w-5" />
-                      <span className="sr-only">Change language</span>
+                      <span className="sr-only">{text.changeLanguage}</span>
                     </Button>
                   </DropdownMenuTrigger>
                 </TooltipTrigger>
                 <TooltipContent>
-                  <p>Change language</p>
+                  <p>{text.changeLanguage}</p>
                 </TooltipContent>
               </Tooltip>
               <DropdownMenuContent align="end">
-                <DropdownMenuItem onClick={() => handleSetLanguage('English')}>
-                  English
-                </DropdownMenuItem>
-                <DropdownMenuItem onClick={() => handleSetLanguage('Español')}>
-                  Español
-                </DropdownMenuItem>
-                <DropdownMenuItem onClick={() => handleSetLanguage('Français')}>
-                  Français
-                </DropdownMenuItem>
-                <DropdownMenuItem onClick={() => handleSetLanguage('Deutsch')}>
-                  Deutsch
-                </DropdownMenuItem>
-                <DropdownMenuItem onClick={() => handleSetLanguage('Português')}>
-                  Português
-                </DropdownMenuItem>
-                <DropdownMenuItem onClick={() => handleSetLanguage('Italiano')}>
-                  Italiano
-                </DropdownMenuItem>
-                <DropdownMenuItem onClick={() => handleSetLanguage('日本語')}>
-                  日本語
-                </DropdownMenuItem>
-                <DropdownMenuItem onClick={() => handleSetLanguage('中文')}>
-                  中文
-                </DropdownMenuItem>
-                <DropdownMenuItem onClick={() => handleSetLanguage('हिन्दी')}>
-                  हिन्दी
-                </DropdownMenuItem>
-                <DropdownMenuItem onClick={() => handleSetLanguage('العربية')}>
-                  العربية
-                </DropdownMenuItem>
+                {Object.entries(availableLanguages).map(([code, name]) => (
+                  <DropdownMenuItem key={code} onClick={() => handleSetLanguage(code as LanguageCode)}>
+                    {name}
+                  </DropdownMenuItem>
+                ))}
               </DropdownMenuContent>
             </DropdownMenu>
 
@@ -246,22 +258,22 @@ export default function Home() {
                     <TooltipTrigger asChild>
                       <Button onClick={handleStartChat} variant="ghost" size="icon">
                         <Bot className="h-5 w-5" />
-                        <span className="sr-only">Chat with AI Mentor</span>
+                        <span className="sr-only">{text.chatWithAiMentor}</span>
                       </Button>
                     </TooltipTrigger>
                     <TooltipContent>
-                      <p>Chat with AI Mentor</p>
+                      <p>{text.chatWithAiMentor}</p>
                     </TooltipContent>
                   </Tooltip>
                   <Tooltip>
                     <TooltipTrigger asChild>
                       <Button onClick={handleStartQuiz} variant="ghost" size="icon">
                         <Gamepad2 className="h-5 w-5" />
-                         <span className="sr-only">Take Personality Test</span>
+                         <span className="sr-only">{text.takePersonalityTest}</span>
                       </Button>
                     </TooltipTrigger>
                     <TooltipContent>
-                      <p>Take Personality Test</p>
+                      <p>{text.takePersonalityTest}</p>
                     </TooltipContent>
                   </Tooltip>
                 </>
@@ -278,10 +290,10 @@ export default function Home() {
             <DialogHeader>
               <DialogTitle className="flex items-center gap-2 text-2xl font-headline text-accent">
                 <Gamepad2 className="h-6 w-6" />
-                Fun Personality Test!
+                {text.quizTitle}
               </DialogTitle>
               <DialogDescription>
-                Just a few quick questions to find the best career fit for you.
+                {text.quizDescription}
               </DialogDescription>
             </DialogHeader>
             <div className="mt-4">

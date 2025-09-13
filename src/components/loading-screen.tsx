@@ -1,3 +1,4 @@
+import { useLanguageStore } from "@/stores/language-store";
 import { Card, CardContent, CardHeader, CardTitle } from "./ui/card";
 
 const LoadingSpinner = () => (
@@ -18,12 +19,13 @@ const LoadingSpinner = () => (
 );
 
 export default function LoadingScreen() {
+  const { text } = useLanguageStore();
   return (
     <div className="flex flex-col items-center justify-center p-8 md:p-12">
       <LoadingSpinner />
-      <h2 className="font-headline text-4xl text-accent mt-6">Loading...</h2>
+      <h2 className="font-headline text-4xl text-accent mt-6">{text.loading}</h2>
       <p className="text-lg text-muted-foreground text-center mt-2">
-        Just a moment, we're getting things ready for you.
+        {text.loadingDescription}
       </p>
     </div>
   );

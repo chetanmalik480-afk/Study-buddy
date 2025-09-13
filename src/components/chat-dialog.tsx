@@ -12,6 +12,7 @@ import type { AnalyzeQuizAnswersInput } from '@/ai/flows/analyze-quiz-answers';
 import { chatWithMentor, type ChatWithMentorInput } from '@/ai/flows/chat-with-mentor';
 import { Avatar, AvatarFallback } from './ui/avatar';
 import { useToast } from '@/hooks/use-toast';
+import { useLanguageStore } from '@/stores/language-store';
 
 type ChatDialogProps = {
   open: boolean;
@@ -31,6 +32,7 @@ export default function ChatDialog({ open, onOpenChange, userProfile }: ChatDial
   const [isLoading, setIsLoading] = useState(false);
   const scrollAreaRef = useRef<HTMLDivElement>(null);
   const { toast } = useToast();
+  const { text } = useLanguageStore();
 
   useEffect(() => {
     if (scrollAreaRef.current) {
@@ -56,14 +58,14 @@ export default function ChatDialog({ open, onOpenChange, userProfile }: ChatDial
         console.error("Error with initial greeting:", error);
         toast({
             variant: 'destructive',
-            title: 'Chat Error',
-            description: "Could not connect to the AI mentor. Please try again later.",
+            title: text.chatError,
+            description: text.chatErrorDescription,
         });
       }).finally(() => {
         setIsLoading(false);
       });
     }
-  }, [open, messages.length, userProfile, toast]);
+  }, [open, messages.length, userProfile, toast, text]);
 
   const handleSendMessage = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -90,8 +92,8 @@ export default function ChatDialog({ open, onOpenChange, userProfile }: ChatDial
       console.error("Error chatting with mentor:", error);
       toast({
         variant: 'destructive',
-        title: 'Chat Error',
-        description: "Something went wrong. Please try sending your message again.",
+        title: text.chatError,
+        description: text.chatSendMessageError,
       });
       // Optional: remove the user's message if the API call fails
       setMessages(prev => prev.filter(msg => msg.id !== userMessage.id));
@@ -106,10 +108,10 @@ export default function ChatDialog({ open, onOpenChange, userProfile }: ChatDial
         <DialogHeader className="p-4 border-b">
           <DialogTitle className="flex items-center gap-2 font-headline text-accent">
             <Bot className="h-6 w-6" />
-            Chat with Study Buddy
+            {text.chatWithAiMentor}
           </DialogTitle>
           <DialogDescription>
-            Ask me anything about careers, skills, or your results!
+            {text.chatDescription}
           </DialogDescription>
         </DialogHeader>
         <ScrollArea className="flex-1 p-4" ref={scrollAreaRef}>
@@ -165,7 +167,7 @@ export default function ChatDialog({ open, onOpenChange, userProfile }: ChatDial
             <Input
               value={input}
               onChange={e => setInput(e.target.value)}
-              placeholder="Ask your mentor..."
+              placeholder={text.askYourMentor}
               className="flex-1"
               disabled={isLoading}
             />
