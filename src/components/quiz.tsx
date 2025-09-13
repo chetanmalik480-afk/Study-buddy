@@ -41,7 +41,7 @@ export default function Quiz({ onFinish }: QuizProps) {
       <CardHeader>
         <Progress value={progressValue} className="mb-4 h-2" />
         <CardDescription className="text-sm font-semibold text-accent">
-          Question {currentQuestionIndex + 1} of {quizQuestions.length}
+          Personality Test: Question {currentQuestionIndex + 1} of {quizQuestions.length}
         </CardDescription>
         <CardTitle className="text-2xl">{currentQuestion.questionText}</CardTitle>
       </CardHeader>

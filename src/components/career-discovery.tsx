@@ -51,7 +51,7 @@ export default function CareerDiscovery({ onStartQuiz, onSkipQuiz, userName, use
                 )}
                  <div>
                     <p className="text-muted-foreground mt-4">
-                        Take our short quiz for a personalized recommendation, or get a suggestion based on your profile now.
+                        Take our fun, short personality test for a personalized recommendation, or get a suggestion based on your profile now.
                     </p>
                 </div>
             </CardContent>
@@ -60,7 +60,7 @@ export default function CareerDiscovery({ onStartQuiz, onSkipQuiz, userName, use
                     Get Recommendation Now
                 </Button>
                 <Button onClick={onStartQuiz}>
-                    Take the Quiz
+                    Take the Personality Test
                     <ArrowRight className="ml-2 h-4 w-4" />
                 </Button>
             </CardFooter>
