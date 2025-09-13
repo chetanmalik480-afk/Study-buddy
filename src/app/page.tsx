@@ -3,13 +3,14 @@
 import { useState } from 'react';
 import { analyzeQuizAnswers, type AnalyzeQuizAnswersInput, type AnalyzeQuizAnswersOutput } from '@/ai/flows/analyze-quiz-answers';
 import ProfileSetup from '@/components/profile-setup';
+import CareerDiscovery from '@/components/career-discovery';
 import Quiz from '@/components/quiz';
 import LoadingScreen from '@/components/loading-screen';
 import ResultsScreen from '@/components/results-screen';
 import { useToast } from '@/hooks/use-toast';
 import { Compass } from 'lucide-react';
 
-type AppState = 'profile' | 'quiz' | 'loading' | 'results';
+type AppState = 'profile' | 'career-discovery' | 'quiz' | 'loading' | 'results';
 
 export default function Home() {
   const [appState, setAppState] = useState<AppState>('profile');
@@ -19,6 +20,10 @@ export default function Home() {
 
   const handleProfileFinish = (data: AnalyzeQuizAnswersInput['userProfile']) => {
     setUserData(data);
+    setAppState('career-discovery');
+  };
+
+  const handleStartQuiz = () => {
     setAppState('quiz');
   };
 
@@ -59,6 +64,8 @@ export default function Home() {
 
   const renderContent = () => {
     switch (appState) {
+      case 'career-discovery':
+        return <CareerDiscovery onStartQuiz={handleStartQuiz} userName={userData?.name} />;
       case 'quiz':
         return <Quiz onFinish={handleFinishQuiz} />;
       case 'loading':
