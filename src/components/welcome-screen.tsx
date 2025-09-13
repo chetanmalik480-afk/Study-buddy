@@ -1,7 +1,9 @@
 
+'use client';
+
+import { useState, useEffect } from 'react';
 import Image from 'next/image';
 import { Button } from '@/components/ui/button';
-import { PlaceHolderImages } from '@/lib/placeholder-images';
 import { ArrowRight } from 'lucide-react';
 
 type WelcomeScreenProps = {
@@ -9,17 +11,25 @@ type WelcomeScreenProps = {
 };
 
 export default function WelcomeScreen({ onStart }: WelcomeScreenProps) {
-    const welcomeImage = PlaceHolderImages.find(img => img.id === 'welcome-hero');
+    const [imageUrl, setImageUrl] = useState<string | null>(null);
+
+    useEffect(() => {
+        // Generate a random seed on the client-side to ensure a new image on each load
+        // and to avoid hydration mismatch issues with server rendering.
+        const randomSeed = Math.random().toString(36).substring(7);
+        setImageUrl(`https://picsum.photos/seed/${randomSeed}/1200/800`);
+    }, []);
+
 
     return (
         <div className="relative w-full h-[60vh] max-h-[600px] min-h-[400px] rounded-xl overflow-hidden shadow-2xl animate-in fade-in duration-500">
-            {welcomeImage && (
+            {imageUrl && (
                 <Image
-                    src={welcomeImage.imageUrl}
-                    alt={welcomeImage.description}
+                    src={imageUrl}
+                    alt="An inspiring image representing career discovery and future possibilities."
                     fill
                     className="object-cover"
-                    data-ai-hint={welcomeImage.imageHint}
+                    data-ai-hint="starry sky"
                     priority
                 />
             )}

@@ -1,11 +1,4 @@
 
 {
-  "placeholderImages": [
-    {
-      "id": "welcome-hero",
-      "description": "A person looking at a starry sky through a telescope, symbolizing discovery and future possibilities.",
-      "imageUrl": "https://picsum.photos/seed/discovery/1200/800",
-      "imageHint": "starry sky"
-    }
-  ]
+  "placeholderImages": []
 }
