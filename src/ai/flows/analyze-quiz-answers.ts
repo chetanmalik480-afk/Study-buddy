@@ -12,6 +12,13 @@ import {ai} from '@/ai/genkit';
 import {z} from 'genkit';
 import { marketDataTool } from '@/ai/tools/market-data';
 
+const AnalyzeQuizAnswersInputSchema = z.object({
+  answers: z
+    .record(z.string(), z.string())
+    .describe('A map of question IDs to the user selected answers.'),
+});
+export type AnalyzeQuizAnswersInput = z.infer<typeof AnalyzeQuizAnswersInputSchema>;
+
 const MarketDataOutputSchema = z.object({
   salary: z.object({
     low: z.number().describe('The lower end of the salary range.'),
@@ -21,13 +28,6 @@ const MarketDataOutputSchema = z.object({
   demand: z.string().describe('The current job market demand for this career (e.g., High, Medium, Low).'),
   trending: z.boolean().describe('Whether the career is currently trending.'),
 });
-
-const AnalyzeQuizAnswersInputSchema = z.object({
-  answers: z
-    .record(z.string(), z.string())
-    .describe('A map of question IDs to the user selected answers.'),
-});
-export type AnalyzeQuizAnswersInput = z.infer<typeof AnalyzeQuizAnswersInputSchema>;
 
 const AnalyzeQuizAnswersOutputSchema = z.object({
   careerRecommendation: z.object({
