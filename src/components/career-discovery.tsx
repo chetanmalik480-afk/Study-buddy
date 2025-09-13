@@ -12,13 +12,13 @@ export default function CareerDiscovery({ onStartQuiz, userName }: CareerDiscove
         <Card className="w-full shadow-lg animate-in fade-in-0 zoom-in-95 duration-500">
             <CardHeader>
                 <CardTitle className="text-3xl font-headline text-accent">
-                    Welcome, {userName || 'Explorer'}!
+                    Hey, {userName || 'Explorer'}! What do you want to explore?
                 </CardTitle>
-                <CardDescription>You're one step away from discovering your ideal career path.</CardDescription>
+                <CardDescription>Let's find the best career path for you.</CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
                 <p>
-                    Based on your profile, we have a good starting point. To give you the most accurate and personalized recommendation, we suggest taking a short quiz.
+                    To give you the most accurate and personalized recommendation, we have a short quiz. 
                 </p>
                 <p className="text-muted-foreground">
                     This quiz helps us understand your preferences, strengths, and working style. It's optional, but highly recommended for the best results.
