@@ -11,7 +11,7 @@ import Quiz from '@/components/quiz';
 import LoadingScreen from '@/components/loading-screen';
 import ResultsScreen from '@/components/results-screen';
 import { useToast } from '@/hooks/use-toast';
-import { Compass, Gamepad2, Bot } from 'lucide-react';
+import { Compass, Gamepad2, Bot, Languages } from 'lucide-react';
 import { useProfileStore } from '@/stores/profile-store';
 import { useRouter, useSearchParams, usePathname } from 'next/navigation';
 import { Button } from '@/components/ui/button';
@@ -22,6 +22,12 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu"
 import ChatDialog from '@/components/chat-dialog';
 import { ThemeToggle } from '@/components/theme-toggle';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
@@ -138,6 +144,13 @@ export default function Home() {
   const handleBackToProfile = () => {
     updateStateAndUrl('profile');
   };
+  
+  const handleSetLanguage = (lang: string) => {
+    toast({
+        title: `Language Changed to ${lang}`,
+        description: "The app content would now be in your selected language."
+    })
+  }
 
   const renderContent = () => {
     switch (appState) {
@@ -178,6 +191,33 @@ export default function Home() {
             <h1 className="font-headline text-2xl font-semibold">Study Buddy</h1>
           </div>
           <div className="flex items-center gap-2">
+            <DropdownMenu>
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <DropdownMenuTrigger asChild>
+                    <Button variant="ghost" size="icon">
+                      <Languages className="h-5 w-5" />
+                      <span className="sr-only">Change language</span>
+                    </Button>
+                  </DropdownMenuTrigger>
+                </TooltipTrigger>
+                <TooltipContent>
+                  <p>Change language</p>
+                </TooltipContent>
+              </Tooltip>
+              <DropdownMenuContent align="end">
+                <DropdownMenuItem onClick={() => handleSetLanguage('English')}>
+                  English
+                </DropdownMenuItem>
+                <DropdownMenuItem onClick={() => handleSetLanguage('Español')}>
+                  Español
+                </DropdownMenuItem>
+                <DropdownMenuItem onClick={() => handleSetLanguage('Français')}>
+                  Français
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+
             <ThemeToggle />
             {appState === 'career-discovery' && (
                 <>
