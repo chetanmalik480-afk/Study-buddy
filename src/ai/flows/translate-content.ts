@@ -36,7 +36,7 @@ const prompt = ai.definePrompt({
   - The keys of the JSON object must NOT be translated. Only translate the string values.
 
   JSON to translate:
-  {{{json content}}}
+  {{{content}}}
 
   Your final response must be only the translated JSON object.
   `,
