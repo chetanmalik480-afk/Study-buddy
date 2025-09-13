@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import { useState, useEffect } from 'react';
@@ -219,7 +220,7 @@ export default function Home() {
               </DialogDescription>
             </DialogHeader>
             <div className="mt-4">
-              <Quiz onFinish={handleFinishQuiz} />
+              <Quiz onFinish={handleFinishQuiz} onBack={() => setIsQuizOpen(false)} />
             </div>
           </DialogContent>
         </Dialog>

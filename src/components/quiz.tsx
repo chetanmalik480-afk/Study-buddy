@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState } from 'react';
@@ -7,13 +8,14 @@ import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle }
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Label } from '@/components/ui/label';
 import { Progress } from '@/components/ui/progress';
-import { ArrowRight } from 'lucide-react';
+import { ArrowRight, ArrowLeft } from 'lucide-react';
 
 type QuizProps = {
   onFinish: (answers: Record<string, string>) => void;
+  onBack: () => void;
 };
 
-export default function Quiz({ onFinish }: QuizProps) {
+export default function Quiz({ onFinish, onBack }: QuizProps) {
   const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
   const [answers, setAnswers] = useState<Record<string, string>>({});
   const [selectedOption, setSelectedOption] = useState<string | null>(null);
@@ -61,7 +63,11 @@ export default function Quiz({ onFinish }: QuizProps) {
           </Label>
         ))}
       </RadioGroup>
-      <div className="mt-6 flex justify-end">
+      <div className="mt-6 flex justify-between">
+        <Button onClick={onBack} variant="outline">
+          <ArrowLeft />
+          Back
+        </Button>
         <Button onClick={handleNext} disabled={selectedOption === null}>
           {isLastQuestion ? 'See My Career' : 'Next'}
           <ArrowRight />
