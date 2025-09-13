@@ -1,3 +1,10 @@
 {
-  "placeholderImages": []
+  "placeholderImages": [
+    {
+      "id": "welcome-hero",
+      "description": "A person looking thoughtfully at a crossroads, symbolizing career choices.",
+      "imageUrl": "https://picsum.photos/seed/compass/1200/800",
+      "imageHint": "path choice"
+    }
+  ]
 }
