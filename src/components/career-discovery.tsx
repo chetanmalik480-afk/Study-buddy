@@ -1,6 +1,5 @@
 
 import Link from 'next/link';
-import Image from 'next/image';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { CheckCircle2, TrendingUp, Star } from 'lucide-react';
@@ -64,22 +63,11 @@ export default function CareerDiscovery({ onStartQuiz, onSkipQuiz }: CareerDisco
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                                 {interestInfo.exampleCareers.map(career => (
                                      <Link key={career.title} href={`/career/${encodeURIComponent(career.title.toLowerCase().replace(/ /g, '-'))}?title=${encodeURIComponent(career.title)}`} prefetch={false} className="no-underline group">
-                                        <div className="rounded-lg border bg-card text-card-foreground h-full hover:bg-secondary transition-colors cursor-pointer flex flex-col">
-                                            <div className="relative aspect-video w-full overflow-hidden rounded-t-lg">
-                                                <Image 
-                                                    src={career.imageUrl} 
-                                                    alt={`Image for ${career.title}`} 
-                                                    fill
-                                                    className="object-cover transition-transform group-hover:scale-105"
-                                                    data-ai-hint={career.imageHint}
-                                                />
-                                            </div>
-                                            <div className="p-4 flex flex-col flex-1">
-                                                <div className="font-semibold text-base mb-2 text-foreground flex-1">{career.title}</div>
-                                                <div className="flex gap-2 mt-auto">
-                                                    <FitBadge fit={career.fit} />
-                                                    <DemandBadge demand={career.demand} />
-                                                </div>
+                                        <div className="rounded-lg border bg-card text-card-foreground h-full hover:bg-secondary transition-colors cursor-pointer p-4 flex flex-col">
+                                            <div className="font-semibold text-base mb-2 text-foreground flex-1">{career.title}</div>
+                                            <div className="flex gap-2 mt-auto">
+                                                <FitBadge fit={career.fit} />
+                                                <DemandBadge demand={career.demand} />
                                             </div>
                                         </div>
                                     </Link>
