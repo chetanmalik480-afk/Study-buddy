@@ -10,7 +10,7 @@ import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle }
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Upload, ArrowRight, Github, Linkedin } from 'lucide-react';
+import { Upload, ArrowRight, Github, Linkedin, ArrowLeft } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { useProfileStore } from '@/stores/profile-store';
 import { useLanguageStore } from '@/stores/language-store';
@@ -31,9 +31,10 @@ type ProfileFormValues = z.infer<typeof profileSchema>;
 
 type ProfileSetupProps = {
   onFinish: (data: ProfileFormValues) => void;
+  onBack: () => void;
 };
 
-export default function ProfileSetup({ onFinish }: ProfileSetupProps) {
+export default function ProfileSetup({ onFinish, onBack }: ProfileSetupProps) {
   const [resumeFileName, setResumeFileName] = useState<string | null>(null);
   const { toast } = useToast();
   const { userData } = useProfileStore();
@@ -185,8 +186,12 @@ export default function ProfileSetup({ onFinish }: ProfileSetupProps) {
             </Button>
           </div>
         </CardContent>
-        <CardFooter>
-          <Button type="submit" disabled={isSubmitting} className="ml-auto">
+        <CardFooter className="justify-between">
+          <Button onClick={onBack} variant="ghost" size="icon" type="button">
+              <ArrowLeft className="h-4 w-4" />
+              <span className="sr-only">{text.goBack}</span>
+          </Button>
+          <Button type="submit" disabled={isSubmitting}>
             {isSubmitting ? text.saving : text.letsGo}
             <ArrowRight className="ml-2 h-4 w-4" />
           </Button>

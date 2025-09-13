@@ -48,7 +48,7 @@ export default function Home() {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
-  const { text, language, setLanguage, setTranslations, isTranslating } = useLanguageStore();
+  const { text, language, setLanguage, setTranslations, isTranslating, setIsTranslating } = useLanguageStore();
 
 
   // Effect to handle browser back/forward navigation and initial state
@@ -149,9 +149,14 @@ export default function Home() {
   const handleBackToProfile = () => {
     updateStateAndUrl('profile');
   };
+
+  const handleBackToWelcome = () => {
+    updateStateAndUrl('welcome');
+  };
   
   const handleSetLanguage = async (langCode: LanguageCode) => {
     if (langCode === language) return;
+    setIsTranslating(true);
 
     const originalLangName = availableLanguages[language];
     const newLangName = availableLanguages[langCode];
@@ -186,13 +191,15 @@ export default function Home() {
             title: `Failed to translate to ${newLangName}`,
             description: "Could not translate the content. Please try again.",
         });
+    } finally {
+        setIsTranslating(false);
     }
   }
 
   const renderContent = () => {
     switch (appState) {
       case 'profile':
-        return <ProfileSetup onFinish={handleProfileFinish} />;
+        return <ProfileSetup onFinish={handleProfileFinish} onBack={handleBackToWelcome} />;
       case 'career-discovery':
         return userData && <CareerDiscovery onStartQuiz={handleStartQuiz} onSkipQuiz={handleSkipQuiz} onBack={handleBackToProfile} />;
       case 'loading':
