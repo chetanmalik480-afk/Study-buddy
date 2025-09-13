@@ -65,7 +65,7 @@ export default function Home() {
   const renderContent = () => {
     switch (appState) {
       case 'career-discovery':
-        return <CareerDiscovery onStartQuiz={handleStartQuiz} userName={userData?.name} />;
+        return <CareerDiscovery onStartQuiz={handleStartQuiz} userName={userData?.name} userInterest={userData?.interest} />;
       case 'quiz':
         return <Quiz onFinish={handleFinishQuiz} />;
       case 'loading':
