@@ -9,7 +9,7 @@ export async function saveQuizResult(data: {
   recommendation: AnalyzeQuizAnswersOutput;
 }) {
   if (!process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID) {
-    console.log('Firebase not configured, skipping save. Please set up your .env.local file.');
+    console.log('Firebase not configured, skipping save. Please set up your .env file.');
     return { success: true, message: 'Firebase not configured, skipped save.' };
   }
   

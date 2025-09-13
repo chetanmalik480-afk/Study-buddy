@@ -1,3 +1,4 @@
+
 import { initializeApp, getApps, getApp } from 'firebase/app';
 import { getFirestore } from 'firebase/firestore';
 import { getAuth } from 'firebase/auth';
@@ -12,8 +13,17 @@ const firebaseConfig = {
 };
 
 // Initialize Firebase
-const app = !getApps().length ? initializeApp(firebaseConfig) : getApp();
+const app =
+  !getApps().length && firebaseConfig.projectId
+    ? initializeApp(firebaseConfig)
+    : getApp();
+
 const db = getFirestore(app);
 const auth = getAuth(app);
+
+if (!firebaseConfig.projectId) {
+    console.warn("Firebase not configured. Please check your .env file.");
+}
+
 
 export { db, auth };
