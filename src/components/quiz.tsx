@@ -11,18 +11,20 @@ import { Progress } from '@/components/ui/progress';
 import { ArrowRight, ArrowLeft } from 'lucide-react';
 
 type QuizProps = {
+  interest: string;
   onFinish: (answers: Record<string, string>) => void;
   onBack: () => void;
 };
 
-export default function Quiz({ onFinish, onBack }: QuizProps) {
+export default function Quiz({ interest, onFinish, onBack }: QuizProps) {
+  const questions = quizQuestions[interest] || quizQuestions.general;
   const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
   const [answers, setAnswers] = useState<Record<string, string>>({});
   const [selectedOption, setSelectedOption] = useState<string | null>(null);
 
-  const currentQuestion = quizQuestions[currentQuestionIndex];
-  const isLastQuestion = currentQuestionIndex === quizQuestions.length - 1;
-  const progressValue = ((currentQuestionIndex + 1) / quizQuestions.length) * 100;
+  const currentQuestion = questions[currentQuestionIndex];
+  const isLastQuestion = currentQuestionIndex === questions.length - 1;
+  const progressValue = ((currentQuestionIndex + 1) / questions.length) * 100;
 
   const handleNext = () => {
     if (selectedOption === null) return;
@@ -43,7 +45,7 @@ export default function Quiz({ onFinish, onBack }: QuizProps) {
       <div className="mb-4">
         <Progress value={progressValue} className="h-2" />
         <CardDescription className="text-xs font-semibold text-accent mt-2 text-right">
-          Question {currentQuestionIndex + 1} of {quizQuestions.length}
+          Question {currentQuestionIndex + 1} of {questions.length}
         </CardDescription>
       </div>
       <h3 className="text-xl font-semibold mb-4">{currentQuestion.questionText}</h3>

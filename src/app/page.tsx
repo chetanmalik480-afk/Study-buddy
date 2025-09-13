@@ -157,7 +157,7 @@ export default function Home() {
       case 'profile':
         return <ProfileSetup onFinish={handleProfileFinish} />;
       case 'career-discovery':
-        return <CareerDiscovery onStartQuiz={handleStartQuiz} onSkipQuiz={handleSkipQuiz} onBack={handleBackToProfile} />;
+        return userData && <CareerDiscovery onStartQuiz={handleStartQuiz} onSkipQuiz={handleSkipQuiz} onBack={handleBackToProfile} />;
       case 'loading':
         return <LoadingScreen />;
       case 'results':
@@ -285,7 +285,11 @@ export default function Home() {
               </DialogDescription>
             </DialogHeader>
             <div className="mt-4">
-              <Quiz onFinish={handleFinishQuiz} onBack={() => setIsQuizOpen(false)} />
+              <Quiz 
+                interest={userData?.interest || 'general'}
+                onFinish={handleFinishQuiz} 
+                onBack={() => setIsQuizOpen(false)} 
+              />
             </div>
           </DialogContent>
         </Dialog>
