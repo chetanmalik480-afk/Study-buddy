@@ -215,6 +215,27 @@ export default function Home() {
                 <DropdownMenuItem onClick={() => handleSetLanguage('Français')}>
                   Français
                 </DropdownMenuItem>
+                <DropdownMenuItem onClick={() => handleSetLanguage('Deutsch')}>
+                  Deutsch
+                </DropdownMenuItem>
+                <DropdownMenuItem onClick={() => handleSetLanguage('Português')}>
+                  Português
+                </DropdownMenuItem>
+                <DropdownMenuItem onClick={() => handleSetLanguage('Italiano')}>
+                  Italiano
+                </DropdownMenuItem>
+                <DropdownMenuItem onClick={() => handleSetLanguage('日本語')}>
+                  日本語
+                </DropdownMenuItem>
+                <DropdownMenuItem onClick={() => handleSetLanguage('中文')}>
+                  中文
+                </DropdownMenuItem>
+                <DropdownMenuItem onClick={() => handleSetLanguage('हिन्दी')}>
+                  हिन्दी
+                </DropdownMenuItem>
+                <DropdownMenuItem onClick={() => handleSetLanguage('العربية')}>
+                  العربية
+                </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
 
