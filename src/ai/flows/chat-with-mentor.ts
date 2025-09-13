@@ -19,7 +19,7 @@ const ChatMessageSchema = z.object({
   content: z.string(),
 });
 
-export const ChatWithMentorInputSchema = z.object({
+const ChatWithMentorInputSchema = z.object({
   history: z.array(ChatMessageSchema).describe('The chat history between the user and the AI mentor.'),
   userProfile: z.object({
     name: z.string().describe("The user's name."),
@@ -30,7 +30,7 @@ export const ChatWithMentorInputSchema = z.object({
 });
 export type ChatWithMentorInput = z.infer<typeof ChatWithMentorInputSchema>;
 
-export const ChatWithMentorOutputSchema = z.string().describe('The AI mentor\'s response.');
+const ChatWithMentorOutputSchema = z.string().describe('The AI mentor\'s response.');
 export type ChatWithMentorOutput = z.infer<typeof ChatWithMentorOutputSchema>;
 
 
