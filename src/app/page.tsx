@@ -14,19 +14,31 @@ type AppState = 'profile' | 'quiz' | 'loading' | 'results';
 export default function Home() {
   const [appState, setAppState] = useState<AppState>('profile');
   const [result, setResult] = useState<AnalyzeQuizAnswersOutput | null>(null);
-  const [userData, setUserData] = useState(null);
+  const [userData, setUserData] = useState<AnalyzeQuizAnswersInput['userProfile'] | null>(null);
   const { toast } = useToast();
 
-  const handleProfileFinish = (data: any) => {
+  const handleProfileFinish = (data: AnalyzeQuizAnswersInput['userProfile']) => {
     setUserData(data);
     setAppState('quiz');
   };
 
   const handleFinishQuiz = async (answers: AnalyzeQuizAnswersInput['answers']) => {
     setAppState('loading');
+    if (!userData) {
+      toast({
+        variant: 'destructive',
+        title: 'Uh oh! Something went wrong.',
+        description: "We couldn't find your profile data. Please start over.",
+      });
+      setAppState('profile');
+      return;
+    }
+    
     try {
-      // In a real app, you might pass userData to the analysis
-      const recommendation = await analyzeQuizAnswers({ answers });
+      const recommendation = await analyzeQuizAnswers({ 
+        answers,
+        userProfile: userData,
+      });
       setResult(recommendation);
       setAppState('results');
     } catch (error) {

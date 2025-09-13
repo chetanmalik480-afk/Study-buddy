@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useState } from 'react';
@@ -12,14 +11,15 @@ import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Upload } from 'lucide-react';
+import { useToast } from '@/hooks/use-toast';
 
 const profileSchema = z.object({
   name: z.string().min(2, { message: 'Name must be at least 2 characters.' }),
   age: z.coerce.number().min(1, { message: 'Please enter a valid age.' }),
   education: z.string().min(2, { message: 'Please enter your education level.' }),
   interest: z.string({ required_error: 'Please select an interest.' }),
-  photo: z.any().optional(),
-  resume: z.any().optional(),
+  photo: z.string().optional(),
+  resume: z.string().optional(),
 });
 
 type ProfileFormValues = z.infer<typeof profileSchema>;
@@ -31,6 +31,7 @@ type ProfileSetupProps = {
 export default function ProfileSetup({ onFinish }: ProfileSetupProps) {
   const [photoPreview, setPhotoPreview] = useState<string | null>(null);
   const [resumeFileName, setResumeFileName] = useState<string | null>(null);
+  const { toast } = useToast();
 
   const {
     handleSubmit,
@@ -57,10 +58,34 @@ export default function ProfileSetup({ onFinish }: ProfileSetupProps) {
   const handleResumeChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (file) {
+      // Check for file size (e.g., 5MB limit)
+      if (file.size > 5 * 1024 * 1024) {
+        toast({
+          variant: 'destructive',
+          title: 'File too large',
+          description: 'Please upload a file smaller than 5MB.',
+        });
+        e.target.value = ''; // Clear the input
+        return;
+      }
+
       setResumeFileName(file.name);
-      // You would typically handle the file upload to a server/storage here.
-      // For now, we'll just store the name.
-      setValue('resume', file.name);
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        // We will pass the text content to the AI, not the file itself.
+        // For simplicity, we are passing the file name. 
+        // In a real app, you would parse the text from the PDF/DOCX on the server.
+        const fileContent = `File: ${file.name}, Type: ${file.type}, Size: ${file.size} bytes. Content would be extracted on the server.`;
+        setValue('resume', fileContent);
+      };
+      reader.onerror = () => {
+        toast({
+          variant: 'destructive',
+          title: 'Error reading file',
+          description: 'There was an issue processing your file.',
+        });
+      };
+      reader.readAsText(file); // Reading as text for simplicity
     }
   };
 
@@ -137,7 +162,7 @@ export default function ProfileSetup({ onFinish }: ProfileSetupProps) {
                     <Upload className="mr-2 h-4 w-4" />
                     {resumeFileName ? <span>{resumeFileName}</span> : <span>Choose File</span>}
                 </div>
-                <input id="resume-upload" type="file" className="sr-only" accept=".pdf,.doc,.docx" onChange={handleResumeChange}/>
+                <input id="resume-upload" type="file" className="sr-only" accept=".pdf,.doc,.docx,.txt" onChange={handleResumeChange}/>
               </Label>
             </Button>
           </div>
