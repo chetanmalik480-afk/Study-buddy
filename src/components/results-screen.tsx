@@ -147,7 +147,9 @@ export default function ResultsScreen({ result, onRetake }: ResultsScreenProps) 
               {mentors.map((mentor, index) => (
                 <Card key={index} className="flex flex-col items-center text-center p-4">
                     <Avatar className="w-24 h-24 mb-4 border-4 border-primary">
-                        <AvatarImage src={mentor.imageUrl} alt={mentor.name} unoptimized/>
+                        <div className="relative w-full h-full rounded-full overflow-hidden">
+                          <Image src={mentor.imageUrl} alt={mentor.name} fill style={{objectFit: 'cover'}} unoptimized/>
+                        </div>
                         <AvatarFallback>{mentor.name.charAt(0)}</AvatarFallback>
                     </Avatar>
                     <CardTitle className="text-xl">{mentor.name}</CardTitle>
