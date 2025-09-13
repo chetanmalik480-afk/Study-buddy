@@ -68,10 +68,10 @@ const prompt = ai.definePrompt({
   Also provide general guidance for pursuing this career, a step-by-step roadmap with at least 3 steps, and a list of 3 fictional but realistic mentors.
   The images should be representative of the career and be visually appealing. Mentor images should be professional headshots.
 
-  After recommending a career, use the getMarketData tool to fetch real-time market data for the recommended career title.
-  Include this data in your final response.
-
-  Respond in a structured JSON format.`,
+  After deciding on a career recommendation, you MUST use the getMarketData tool to fetch the latest market data for the recommended career title.
+  
+  Your final response must be a single, valid JSON object that conforms to the output schema.
+  `,
 });
 
 const analyzeQuizAnswersFlow = ai.defineFlow(
