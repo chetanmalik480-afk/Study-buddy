@@ -32,7 +32,7 @@ export default function CareerDiscovery({ onStartQuiz, onSkipQuiz }: CareerDisco
                             <h3 className="font-semibold text-lg mb-2">Potential Career Paths (Click to learn more)</h3>
                             <div className="flex flex-wrap gap-2">
                                 {interestInfo.exampleCareers.map(career => (
-                                     <Button asChild variant="secondary" className="cursor-pointer hover:bg-primary/20 h-auto">
+                                     <Button key={career.title} asChild variant="secondary" className="cursor-pointer hover:bg-primary/20 h-auto">
                                         <Link href={`/career/${encodeURIComponent(career.title.toLowerCase().replace(/ /g, '-'))}?title=${encodeURIComponent(career.title)}`} prefetch={false}>
                                             <Badge variant="secondary" className="text-sm whitespace-normal text-left">
                                                 {career.title}
