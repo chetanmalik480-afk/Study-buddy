@@ -21,6 +21,7 @@ const MarketDataOutputSchema = z.object({
   }),
   demand: z.string().describe('The current job market demand for this career (e.g., High, Medium, Low).'),
   trending: z.boolean().describe('Whether the career is currently trending.'),
+  marketAnalysis: z.string().describe("A short, dynamic sentence summarizing the market outlook, e.g., 'Companies like Google and Meta are actively hiring, with a 15% growth outlook this year.'"),
 });
 
 export const marketDataTool = ai.defineTool(
@@ -41,6 +42,11 @@ export const marketDataTool = ai.defineTool(
 
     const baseSalary = 60000 + (hash % 40000);
     const demandLevels = ['Low', 'Medium', 'High'];
+    const companies = ['Google', 'Amazon', 'Microsoft', 'Netflix', 'Apple', 'Meta', 'Tesla', 'NVIDIA'];
+    const growth = 5 + (hash % 25);
+
+    const hiringCompanies = [companies[hash % companies.length], companies[(hash + 1) % companies.length]];
+
 
     return {
       salary: {
@@ -50,6 +56,7 @@ export const marketDataTool = ai.defineTool(
       },
       demand: demandLevels[hash % 3],
       trending: (hash % 10) > 5,
+      marketAnalysis: `Companies like ${hiringCompanies.join(' and ')} are actively hiring, with a ${growth}% growth outlook this year.`,
     };
   }
 );

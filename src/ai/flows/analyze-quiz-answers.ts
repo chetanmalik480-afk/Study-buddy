@@ -35,6 +35,7 @@ const MarketDataOutputSchema = z.object({
   }),
   demand: z.string().describe('The current job market demand for this career (e.g., High, Medium, Low).'),
   trending: z.boolean().describe('Whether the career is currently trending.'),
+  marketAnalysis: z.string().describe("A short, dynamic sentence summarizing the market outlook, e.g., 'Companies like Google and Meta are actively hiring, with a 15% growth outlook this year.'"),
 });
 
 const RoadmapItemSchema = z.object({
@@ -105,7 +106,7 @@ const prompt = ai.definePrompt({
   4.  A concise 'skillGapAnalysis'. If a resume is provided, compare the skills in the resume to the skills required for the recommended career. Summarize the most important missing skills in a friendly and encouraging tone. For example: "For a Data Scientist role, you're missing key skills like: Machine Learning & SQL." If no resume is provided, base the gap analysis on their education and interest.
   5.  A detailed, timeline-based roadmap with at least 2-3 phases (e.g., Months 1-3, Months 4-6, Year 1). Each phase must contain specific, actionable items for each of these categories: 'skills', 'courses', 'projects', 'internships', and 'certificates'. Each item within these categories must have a unique 'id', a 'title', and a 'description'. The roadmap should be tailored to their current educational background.
   6.  A list of 3 fictional but realistic mentors who could guide the user. The mentors should have diverse backgrounds and titles relevant to the recommended career. Make their bios compelling. Mentor images should be professional-looking headshots.
-  7.  After deciding on a career recommendation, you MUST use the getMarketData tool to fetch the latest market data for the recommended career title and include it in your response.
+  7.  After deciding on a career recommendation, you MUST use the getMarketData tool to fetch the latest market data for the recommended career title. Based on the tool's output, you MUST generate a 'marketAnalysis' sentence that summarizes the outlook (e.g., 'Companies like Google and Meta are actively hiring, with a 15% growth outlook this year.'). Include this analysis in the 'marketData' section of your response.
 
   Your final response must be a single, valid JSON object that conforms to the output schema.
   `,

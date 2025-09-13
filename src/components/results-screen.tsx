@@ -124,7 +124,6 @@ export default function ResultsScreen({ result, onRetake }: ResultsScreenProps) 
           width={1200}
           height={800}
           className="object-cover transition-transform duration-300 hover:scale-105"
-          unoptimized // As AI can return any URL
         />
       </div>
       <CardHeader>
@@ -136,7 +135,8 @@ export default function ResultsScreen({ result, onRetake }: ResultsScreenProps) 
 
         {marketData && (
           <div>
-            <h3 className="text-2xl font-headline text-accent mb-4">Market Insights</h3>
+            <h3 className="text-2xl font-headline text-accent mb-2">Market Dashboard</h3>
+            <p className="text-muted-foreground mb-4">{marketData.marketAnalysis}</p>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-center">
               <Card>
                 <CardHeader className="items-center">
@@ -233,7 +233,7 @@ export default function ResultsScreen({ result, onRetake }: ResultsScreenProps) 
                 <Card key={index} className="flex flex-col items-center text-center p-4">
                     <Avatar className="w-24 h-24 mb-4 border-4 border-primary">
                         <div className="relative w-full h-full rounded-full overflow-hidden">
-                          <Image src={mentor.imageUrl} alt={mentor.name} fill style={{objectFit: 'cover'}} unoptimized/>
+                          <Image src={mentor.imageUrl} alt={mentor.name} fill style={{objectFit: 'cover'}} />
                         </div>
                         <AvatarFallback>{mentor.name.charAt(0)}</AvatarFallback>
                     </Avatar>
