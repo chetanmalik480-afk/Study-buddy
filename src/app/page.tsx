@@ -16,12 +16,17 @@ import { Button } from '@/components/ui/button';
 type AppState = 'welcome' | 'profileSetup' | 'quiz' | 'loading' | 'results';
 
 function AppContent() {
-  const { user, loading, signOut } = useAuth();
+  const { user, loading, signOut: doSignOut } = useAuth();
   const [appState, setAppState] = useState<AppState>('welcome');
   const [result, setResult] = useState<AnalyzeQuizAnswersOutput | null>(null);
   const { toast } = useToast();
 
   useEffect(() => {
+    if (loading) {
+      setAppState('loading');
+      return;
+    }
+
     const checkProfile = async () => {
       if (user) {
         const profile = await getUserProfile(user.uid);
@@ -30,11 +35,12 @@ function AppContent() {
         } else {
           setAppState('profileSetup');
         }
-      } else if (!loading) {
+      } else {
         setAppState('welcome');
         setResult(null);
       }
     };
+
     checkProfile();
   }, [user, loading]);
 
@@ -82,13 +88,18 @@ function AppContent() {
       setAppState('quiz');
     }
   };
+  
+  const handleSignOut = async () => {
+    await doSignOut();
+    setAppState('welcome');
+  };
 
   const handleRetakeQuiz = () => {
     setResult(null);
     setAppState('quiz');
   };
 
-  if (loading) {
+  if (loading && appState === 'loading') {
     return <LoadingScreen />;
   }
 
@@ -116,7 +127,7 @@ function AppContent() {
           <h1 className="font-headline text-2xl font-semibold">Study Buddy</h1>
         </div>
         {user && (
-          <Button variant="ghost" onClick={signOut}>
+          <Button variant="ghost" onClick={handleSignOut}>
             <LogOut className="mr-2 h-4 w-4" />
             Sign Out
           </Button>

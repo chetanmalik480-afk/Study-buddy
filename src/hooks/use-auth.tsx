@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState, useEffect, createContext, useContext, ReactNode } from 'react';
@@ -46,15 +47,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         description: errorMessage,
       });
     } finally {
-      setLoading(false);
+      // Don't set loading to false here, onAuthStateChanged will handle it
     }
   };
 
   const signOut = async () => {
-    setLoading(true);
     setError(null);
     try {
       await firebaseSignOut(auth);
+      // user will be set to null by onAuthStateChanged
     } catch (err: any) {
        console.error("Sign-out error:", err);
        const errorMessage = err.message || "Failed to sign out. Please try again.";
@@ -64,8 +65,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
          title: "Sign-Out Error",
          description: errorMessage,
        });
-    } finally {
-        setLoading(false);
     }
   };
 
