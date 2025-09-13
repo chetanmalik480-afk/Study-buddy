@@ -1,7 +1,9 @@
+
 'use client';
 
 import { useState, useEffect } from 'react';
 import { analyzeQuizAnswers, type AnalyzeQuizAnswersInput, type AnalyzeQuizAnswersOutput } from '@/ai/flows/analyze-quiz-answers';
+import WelcomeScreen from '@/components/welcome-screen';
 import ProfileSetup from '@/components/profile-setup';
 import CareerDiscovery from '@/components/career-discovery';
 import Quiz from '@/components/quiz';
@@ -21,10 +23,10 @@ import {
 } from "@/components/ui/tooltip";
 import ChatDialog from '@/components/chat-dialog';
 
-type AppState = 'profile' | 'career-discovery' | 'loading' | 'results';
+type AppState = 'welcome' | 'profile' | 'career-discovery' | 'loading' | 'results';
 
 export default function Home() {
-  const [appState, setAppState] = useState<AppState>('profile');
+  const [appState, setAppState] = useState<AppState>('welcome');
   const [result, setResult] = useState<AnalyzeQuizAnswersOutput | null>(null);
   const [isQuizOpen, setIsQuizOpen] = useState(false);
   const [isChatOpen, setIsChatOpen] = useState(false);
@@ -34,24 +36,32 @@ export default function Home() {
   const pathname = usePathname();
   const searchParams = useSearchParams();
 
-  // Effect to handle browser back/forward navigation
+  // Effect to handle browser back/forward navigation and initial state
   useEffect(() => {
     const page = searchParams.get('page');
-    const validStates: AppState[] = ['profile', 'career-discovery', 'results'];
+    const validStates: AppState[] = ['welcome', 'profile', 'career-discovery', 'results'];
+    
     if (page && validStates.includes(page as AppState)) {
-      setAppState(page as AppState);
+      // If user has no data and tries to access other pages, redirect to welcome
+      if (!userData && (page === 'career-discovery' || page === 'results')) {
+        updateStateAndUrl('welcome');
+      } else {
+        setAppState(page as AppState);
+      }
     } else {
-      // If no page param, default to profile and update URL
-      router.replace(`${pathname}?page=profile`, { scroll: false });
-      setAppState('profile');
+      // Default to welcome state
+      updateStateAndUrl('welcome');
     }
-  }, [searchParams, pathname, router]);
+  }, [searchParams, pathname, router, userData]);
   
   const updateStateAndUrl = (newState: AppState) => {
     setAppState(newState);
     router.push(`${pathname}?page=${newState}`, { scroll: false });
   };
 
+  const handleStart = () => {
+    updateStateAndUrl('profile');
+  };
 
   const handleProfileFinish = (data: AnalyzeQuizAnswersInput['userProfile']) => {
     setUserData(data);
@@ -110,15 +120,17 @@ export default function Home() {
 
   const renderContent = () => {
     switch (appState) {
+      case 'profile':
+        return <ProfileSetup onFinish={handleProfileFinish} />;
       case 'career-discovery':
         return <CareerDiscovery onStartQuiz={handleStartQuiz} onSkipQuiz={handleSkipQuiz} />;
       case 'loading':
         return <LoadingScreen />;
       case 'results':
         return result && <ResultsScreen result={result} onRetake={handleRetakeQuiz} />;
-      case 'profile':
+      case 'welcome':
       default:
-        return <ProfileSetup onFinish={handleProfileFinish} />;
+        return <WelcomeScreen onStart={handleStart} />;
     }
   };
 
